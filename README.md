@@ -21,7 +21,7 @@ The app has no build step or package installation. Serve the repository root ove
 make run
 ```
 
-Then open <http://localhost:6000>. The scanner requires browser camera permission and a secure context; GitHub Pages and localhost support this.
+Then open <http://localhost:8080>. The scanner requires browser camera permission and a secure context; GitHub Pages and localhost support this.
 
 You can also open individual HTML pages directly, but camera scanning requires HTTP(S). Product and configuration data remain in the browser where the app is opened; use the CSV export/import tools to back up or move them.
 
