@@ -1,0 +1,22 @@
+{
+  "name": "POS Lite",
+  "short_name": "POS Lite",
+  "description": "Free point of sale that runs entirely on this device. Sales, products and settings never leave the browser.",
+  "lang": "en",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f0e5",
+  "theme_color": "#ffd84d",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    { "src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "New transaction", "url": "./index.html" },
+    { "name": "Sales report", "url": "./sales.html" }
+  ]
+}

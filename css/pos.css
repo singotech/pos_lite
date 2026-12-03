@@ -922,3 +922,13 @@ select {
     padding: 14px;
   }
 }
+
+.app-nav button.nav-link {
+  background: transparent;
+  cursor: pointer;
+}
+
+.app-nav .app-install {
+  border-color: var(--ink);
+  border-style: dashed;
+}
