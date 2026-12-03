@@ -378,21 +378,22 @@ select {
   table-layout: fixed;
 }
 
-.app-shell #tableSalesData .cart-product-column {
-  width: 39%;
-}
-
+/* Product takes what is left after the money columns, which must fit
+   "Rp 2.500.000", and the +/- buttons. */
 .app-shell #tableSalesData .cart-quantity-column {
-  width: 11%;
+  width: 9%;
 }
 
-.app-shell #tableSalesData .cart-price-column,
+.app-shell #tableSalesData .cart-price-column {
+  width: 20%;
+}
+
 .app-shell #tableSalesData .cart-total-column {
-  width: 16%;
+  width: 21%;
 }
 
 .app-shell #tableSalesData .cart-operation-column {
-  width: 18%;
+  width: 76px;
 }
 
 .app-shell #tableSalesData th,
@@ -644,17 +645,29 @@ select {
   clip-path: inset(50%);
 }
 
-@media (max-width: 760px) {
-  .app-shell.container-fluid {
-    width: calc(100% - 24px);
-    padding-top: 18px;
-  }
-
+/* Tablets: brand on its own line so the nav and Install button fit on one row. */
+@media (max-width: 991px) {
   .app-topbar {
     align-items: flex-start;
     flex-direction: column;
     gap: 15px;
     margin-bottom: 26px;
+  }
+}
+
+/* Edit and delete buttons sit side by side, so rows stay one line tall. */
+.app-shell .table tbody td:last-child {
+  white-space: nowrap;
+}
+
+.app-shell .table tfoot .form-control {
+  min-width: 96px;
+}
+
+@media (max-width: 760px) {
+  .app-shell.container-fluid {
+    width: calc(100% - 24px);
+    padding-top: 18px;
   }
 
   .app-nav.nav {
@@ -708,26 +721,6 @@ select {
   .app-shell #tableSalesData td {
     padding: 5px 3px;
     font-size: 10px;
-  }
-
-  .app-shell #tableSalesData .cart-product-column {
-    width: 34%;
-  }
-
-  .app-shell #tableSalesData .cart-quantity-column {
-    width: 11%;
-  }
-
-  .app-shell #tableSalesData .cart-price-column {
-    width: 16%;
-  }
-
-  .app-shell #tableSalesData .cart-total-column {
-    width: 18%;
-  }
-
-  .app-shell #tableSalesData .cart-operation-column {
-    width: 21%;
   }
 
   .app-shell .cart-operation-buttons {
@@ -1267,4 +1260,76 @@ ol.report-list li:not(.report-empty)::before {
 .app-footer a {
   color: var(--ink);
   font-weight: 800;
+}
+
+.app-shell #tableSalesData .cart-unit-price {
+  display: none;
+}
+
+/* Phones: "Rp 32.000" does not fit five columns. The Price column collapses
+   and the unit price shows under the product name instead. */
+@media (max-width: 576px) {
+  .app-shell #tableSalesData .cart-quantity-column {
+    width: 28px;
+  }
+
+  .app-shell #tableSalesData .cart-price-column {
+    width: 0;
+  }
+
+  .app-shell #tableSalesData .cart-total-column {
+    width: 31%;
+  }
+
+  .app-shell #tableSalesData .cart-operation-column {
+    width: 60px;
+  }
+
+  .app-shell #tableSalesData .cart-price-cell {
+    padding: 0;
+    overflow: hidden;
+    border-right: 0;
+    border-left: 0;
+    font-size: 0;
+  }
+
+  .app-shell #tableSalesData thead th {
+    letter-spacing: 0;
+  }
+
+  .app-shell #tableSalesData .cart-product-cell {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell #tableSalesData .cart-unit-price {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 10px;
+    white-space: nowrap;
+  }
+}
+
+/* iOS and iPadOS Safari zoom into any field under 16px when it is tapped, which
+   shifts the whole page. Phones and touch tablets get 16px fields. Kept last so
+   it wins over the compact field sizes above. */
+@media (max-width: 760px), (pointer: coarse) {
+  .app-shell .form-control,
+  .app-shell .form-select,
+  .app-shell .custom-select,
+  .app-shell .input-group > .form-select,
+  .app-shell .transaction-field .form-control,
+  .app-shell .transaction-field .form-select,
+  .report-period .form-select {
+    font-size: 16px;
+  }
+}
+
+/* Small phones (320 to 359px): keep the four page links on one row. */
+@media (max-width: 359px) {
+  .app-nav .nav-link {
+    padding: 8px 6px;
+    font-size: 11px;
+  }
 }

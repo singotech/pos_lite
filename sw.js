@@ -9,7 +9,7 @@
 // background for the next visit. Bump CACHE_VERSION when the precache list
 // changes so old caches are cleaned up.
 
-var CACHE_VERSION = "poslite-v2.0.1"
+var CACHE_VERSION = "poslite-v2.0.2"
 
 var PRECACHE = [
   "./",

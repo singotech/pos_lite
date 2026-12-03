@@ -87,9 +87,9 @@
                 </colgroup>
                 <thead>
                   <tr>
-                    <th style="width:75%">Product</th>
+                    <th>Product</th>
                     <th style="text-align:end">Qty</th>
-                    <th style="text-align:end">Price</th>
+                    <th style="text-align:end" class="cart-price-cell">Price</th>
                     <th style="text-align:end">Total</th>
                     <th id="table_sales_operation_th" title="Product quantity controls">Ops</th>
                   </tr>
@@ -465,11 +465,16 @@
       nameCell.className = "cart-product-cell"
       nameCell.textContent = productName
       nameCell.title = productName
+      // Phones hide the Price column; the unit price moves under the name.
+      var unitPrice = document.createElement("small")
+      unitPrice.className = "cart-unit-price"
+      unitPrice.textContent = "@ " + formatMoney(price)
+      nameCell.appendChild(unitPrice)
       var quantityCell = document.createElement("td")
       quantityCell.className = "text-end"
       quantityCell.textContent = formatCount(quantity)
       var priceCell = document.createElement("td")
-      priceCell.className = "text-end"
+      priceCell.className = "text-end cart-price-cell"
       priceCell.textContent = formatMoney(price)
       var subtotalCell = document.createElement("td")
       subtotalCell.className = "text-end"
