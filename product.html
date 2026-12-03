@@ -452,7 +452,7 @@
       var result = rows.slice(1).map(function (row) {
         var record = {}
         headers.forEach(function (header, index) {
-          record[header] = row[index] || ""
+          record[header] = csvUnescape(row[index])
         })
         return {
           product_code: record.product_code.trim(),

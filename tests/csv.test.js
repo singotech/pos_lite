@@ -28,3 +28,12 @@ test("csvEscape output parses back to the original text", () => {
   const [[parsed]] = csv.parseCSV(csv.csvEscape(original))
   assert.equal(parsed, original)
 })
+
+test("csvUnescape restores guarded values after an export and import", () => {
+  for (const original of ["-100000", "+62 812 3456 7890", "--- Terima kasih ---", "=SUM(A1)", "@cashier"]) {
+    const [[parsed]] = csv.parseCSV(csv.csvEscape(original))
+    assert.equal(csv.csvUnescape(parsed), original)
+  }
+  assert.equal(csv.csvUnescape("'Kopi"), "'Kopi", "an apostrophe the user typed is kept")
+  assert.equal(csv.csvUnescape(undefined), "")
+})

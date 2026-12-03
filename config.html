@@ -699,7 +699,7 @@
       var result = rows.slice(1).map(function (row) {
         var config = {}
         headers.forEach(function (header, index) {
-          config[header] = row[index] || ""
+          config[header] = csvUnescape(row[index])
         })
         return { key: config.key.trim(), value: config.value }
       })

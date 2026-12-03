@@ -643,8 +643,7 @@
     }
 
     function restoreTransactionCSVValue(value) {
-      return String(value === null || value === undefined ? "" : value)
-        .replace(/^'(?=[=+\-@\t\r])/, "");
+      return csvUnescape(value);
     }
 
     function replaceTransactions(importedTransactions) {
