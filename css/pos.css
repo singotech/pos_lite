@@ -1238,3 +1238,33 @@ ol.report-list li:not(.report-empty)::before {
 .app-shell .config-value-cell {
   overflow-wrap: anywhere;
 }
+
+.store-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.store-check input {
+  width: 18px;
+  height: 18px;
+}
+
+.app-footer {
+  margin: 28px 2px 0;
+  padding-top: 16px;
+  border-top: 2px dashed #c9bfa9;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.app-footer p {
+  margin: 0 0 4px;
+}
+
+.app-footer a {
+  color: var(--ink);
+  font-weight: 800;
+}

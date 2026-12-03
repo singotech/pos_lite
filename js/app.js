@@ -1,5 +1,15 @@
 // Shared setup loaded by every page.
 
+// Product and maker details shown in the footer and on receipts. Update
+// cloudUrl when the POS Lite Cloud page is live.
+var POS_LITE = {
+	version: "2.0.0",
+	maker: "Singotech",
+	makerUrl: "https://singotech.id",
+	appUrl: "https://poslite.singotech.id",
+	cloudUrl: "https://singotech.id"
+}
+
 // Offline support. Service workers need http(s); opening the HTML files
 // straight from disk (file://) still works, just without offline caching.
 if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
@@ -89,3 +99,39 @@ document.addEventListener("DOMContentLoaded", function () {
 	banner.appendChild(link)
 	title.insertAdjacentElement("afterend", banner)
 })
+
+// Footer on every app page: who makes POS Lite, the local-only promise, and
+// where to go when a shop outgrows a single device.
+document.addEventListener("DOMContentLoaded", function () {
+	var shell = document.querySelector(".app-shell")
+	if (!shell || document.querySelector(".app-footer")) {
+		return
+	}
+	var footer = document.createElement("footer")
+	footer.className = "app-footer"
+
+	var about = document.createElement("p")
+	about.appendChild(document.createTextNode("POS Lite " + POS_LITE.version +
+		" is free and works offline. Your data stays on this device. Made by "))
+	about.appendChild(externalLink(POS_LITE.makerUrl, POS_LITE.maker))
+	about.appendChild(document.createTextNode("."))
+
+	var cloud = document.createElement("p")
+	cloud.className = "app-footer-cloud"
+	cloud.appendChild(document.createTextNode("Running more than one outlet, or need sales on every device? " +
+		"POS Lite Cloud is coming soon. "))
+	cloud.appendChild(externalLink(POS_LITE.cloudUrl, "Talk to " + POS_LITE.maker))
+
+	footer.appendChild(about)
+	footer.appendChild(cloud)
+	shell.appendChild(footer)
+})
+
+function externalLink(href, text) {
+	var link = document.createElement("a")
+	link.href = href
+	link.target = "_blank"
+	link.rel = "noopener"
+	link.textContent = text
+	return link
+}

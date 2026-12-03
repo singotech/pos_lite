@@ -27,7 +27,7 @@
       <header class="col-lg-12 app-topbar">
         <a class="app-brand" href="./index.html" aria-label="POS Lite home">
           <span class="app-brand-mark" aria-hidden="true"><i class="fa-solid fa-store"></i></span>
-          <span class="app-brand-name">POS LITE<small>Point of sale</small></span>
+          <span class="app-brand-name">POS LITE<small>Free POS by Singotech</small></span>
         </a>
         <nav aria-label="Main navigation">
           <ul class="nav nav-pills app-nav">
@@ -107,6 +107,10 @@
                 <label class="store-field store-field-wide">
                   <span class="store-field-label">Receipt footer</span>
                   <textarea class="form-control" id="store_receipt_footer" rows="3" maxlength="400"></textarea>
+                </label>
+                <label class="store-field store-field-wide store-check">
+                  <input type="checkbox" id="store_receipt_branding">
+                  <span>Print "Made with POS Lite" at the bottom of receipts</span>
                 </label>
               </div>
             </div>
@@ -276,6 +280,7 @@
       STORE_FIELDS.forEach(function (key) {
         document.getElementById("store_" + key).value = queryConfig(key)
       })
+      document.getElementById("store_receipt_branding").checked = queryConfig("receipt_branding") !== "off"
       pendingLogo = null
       showLogoPreview(queryConfig("merchant_logo") || DEFAULT_LOGO)
     }
@@ -303,6 +308,7 @@
       Object.keys(values).forEach(function (key) {
         setConfig(key, values[key])
       })
+      setConfig("receipt_branding", document.getElementById("store_receipt_branding").checked ? "on" : "off")
       if (pendingLogo !== null) {
         setConfig("merchant_logo", pendingLogo)
       }

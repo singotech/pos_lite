@@ -159,6 +159,13 @@
       white-space: pre-line;
     }
 
+    .receipt-branding {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 10px;
+      text-align: center;
+    }
+
     .receipt-empty {
       padding: 36px 10px;
       text-align: center;
@@ -337,6 +344,12 @@
         font-weight: 400;
       }
 
+      .receipt-branding {
+        margin-top: 6px;
+        color: #000;
+        font-size: 8px;
+      }
+
       .receipt-embedded .receipt-shell {
         width: 100%;
         max-width: 72mm;
@@ -378,6 +391,7 @@
       </div>
       <div class="receipt-totals" id="totalPrice"></div>
       <p class="receipt-thanks" id="receipt_footer"></p>
+      <p class="receipt-branding" id="receipt_branding" hidden></p>
     </article>
   </main>
 
@@ -431,6 +445,14 @@
       document.getElementById("merchant_name").textContent = queryConfig("merchant_name") || "POS Lite";
       document.getElementById("merchant_address").textContent = queryConfig("merchant_address");
       document.getElementById("receipt_footer").textContent = queryConfig("receipt_footer");
+      // Every printed receipt tells customers where the free app comes from.
+      // Shops can switch it off with the receipt_branding setting.
+      if (queryConfig("receipt_branding") !== "off") {
+        var branding = document.getElementById("receipt_branding");
+        branding.textContent = "Made with POS Lite, the free cashier app: " +
+          POS_LITE.appUrl.replace(/^https?:\/\//, "");
+        branding.hidden = false;
+      }
 
       var logoUrl = queryConfig("merchant_logo");
       if (logoUrl) {
