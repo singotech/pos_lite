@@ -9,7 +9,7 @@
 // background for the next visit. Bump CACHE_VERSION when the precache list
 // changes so old caches are cleaned up.
 
-var CACHE_VERSION = "poslite-v2.0.0"
+var CACHE_VERSION = "poslite-v2.0.1"
 
 var PRECACHE = [
   "./",
@@ -48,7 +48,11 @@ var PRECACHE = [
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE_VERSION).then(function (cache) {
-      return cache.addAll(PRECACHE)
+      // cache: "reload" skips the browser's HTTP cache, so an update never
+      // precaches a stale copy of a file that just changed on the server.
+      return cache.addAll(PRECACHE.map(function (url) {
+        return new Request(url, { cache: "reload" })
+      }))
     }).then(function () {
       return self.skipWaiting()
     })
@@ -79,7 +83,9 @@ self.addEventListener("fetch", function (event) {
     caches.open(CACHE_VERSION).then(function (cache) {
       // receipt.html?ref=... and index.html?edit=... share one cached page.
       return cache.match(request, { ignoreSearch: true }).then(function (cached) {
-        var network = fetch(request).then(function (response) {
+        // Revalidate with the server (ETag/Last-Modified) instead of trusting
+        // the HTTP cache, so the next visit gets the latest version.
+        var network = fetch(new Request(request.url, { cache: "no-cache" })).then(function (response) {
           if (response && response.ok && response.type === "basic") {
             var url = new URL(request.url)
             cache.put(url.origin + url.pathname, response.clone())
