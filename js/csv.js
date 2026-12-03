@@ -55,6 +55,13 @@ function csvEscape(value) {
   return '"' + text.replace(/"/g, '""') + '"';
 }
 
+// Reverses the formula guard in csvEscape when a POS Lite export is imported
+// again, so "-5" or "+62 812" come back without the leading apostrophe.
+function csvUnescape(value) {
+  return String(value === null || value === undefined ? "" : value)
+    .replace(/^'(?=[=+\-@\t\r])/, "");
+}
+
 function timestampedCSVFilename(prefix) {
   var now = new Date();
   var date = [

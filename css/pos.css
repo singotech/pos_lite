@@ -378,21 +378,22 @@ select {
   table-layout: fixed;
 }
 
-.app-shell #tableSalesData .cart-product-column {
-  width: 39%;
-}
-
+/* Product takes what is left after the money columns, which must fit
+   "Rp 2.500.000", and the +/- buttons. */
 .app-shell #tableSalesData .cart-quantity-column {
-  width: 11%;
+  width: 9%;
 }
 
-.app-shell #tableSalesData .cart-price-column,
+.app-shell #tableSalesData .cart-price-column {
+  width: 20%;
+}
+
 .app-shell #tableSalesData .cart-total-column {
-  width: 16%;
+  width: 21%;
 }
 
 .app-shell #tableSalesData .cart-operation-column {
-  width: 18%;
+  width: 76px;
 }
 
 .app-shell #tableSalesData th,
@@ -644,17 +645,29 @@ select {
   clip-path: inset(50%);
 }
 
-@media (max-width: 760px) {
-  .app-shell.container-fluid {
-    width: calc(100% - 24px);
-    padding-top: 18px;
-  }
-
+/* Tablets: brand on its own line so the nav and Install button fit on one row. */
+@media (max-width: 991px) {
   .app-topbar {
     align-items: flex-start;
     flex-direction: column;
     gap: 15px;
     margin-bottom: 26px;
+  }
+}
+
+/* Edit and delete buttons sit side by side, so rows stay one line tall. */
+.app-shell .table tbody td:last-child {
+  white-space: nowrap;
+}
+
+.app-shell .table tfoot .form-control {
+  min-width: 96px;
+}
+
+@media (max-width: 760px) {
+  .app-shell.container-fluid {
+    width: calc(100% - 24px);
+    padding-top: 18px;
   }
 
   .app-nav.nav {
@@ -708,26 +721,6 @@ select {
   .app-shell #tableSalesData td {
     padding: 5px 3px;
     font-size: 10px;
-  }
-
-  .app-shell #tableSalesData .cart-product-column {
-    width: 34%;
-  }
-
-  .app-shell #tableSalesData .cart-quantity-column {
-    width: 11%;
-  }
-
-  .app-shell #tableSalesData .cart-price-column {
-    width: 16%;
-  }
-
-  .app-shell #tableSalesData .cart-total-column {
-    width: 18%;
-  }
-
-  .app-shell #tableSalesData .cart-operation-column {
-    width: 21%;
   }
 
   .app-shell .cart-operation-buttons {
@@ -920,5 +913,423 @@ select {
   .app-modal .modal-body,
   .app-modal .modal-footer {
     padding: 14px;
+  }
+}
+
+.app-nav button.nav-link {
+  background: transparent;
+  cursor: pointer;
+}
+
+.app-nav .app-install {
+  border-color: var(--ink);
+  border-style: dashed;
+}
+
+.app-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: -8px 0 20px;
+  padding: 12px 16px;
+  border: var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.app-banner a {
+  color: var(--ink);
+  font-weight: 850;
+}
+
+.app-banner-warning {
+  background: #ffe1d6;
+}
+
+.storage-meter-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.storage-meter-track {
+  height: 14px;
+  margin: 8px 0;
+  overflow: hidden;
+  border: var(--line);
+  border-radius: 7px;
+  background: #fff;
+}
+
+.storage-meter-track span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+}
+
+.storage-meter.is-warning .storage-meter-track span {
+  background: var(--pink);
+}
+
+.storage-meter-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.backup-status {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.app-banner .button {
+  min-height: 34px;
+  margin-left: auto;
+  padding: 6px 10px;
+}
+
+/* Bootstrap 5 gives .form-select width:100%, which squeezes the search box
+   inside an input group. Size the filter dropdown to its content instead. */
+.app-shell .input-group > .form-select {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 45%;
+  min-height: 40px;
+  border: var(--line);
+  font-size: 13px;
+}
+
+.app-shell .cart-empty {
+  margin: 0;
+  padding: 18px 8px;
+  border-bottom: 1px dashed #c9bfa9;
+}
+
+.app-shell .scan-entry .transaction-label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.app-shell .scan-entry .form-control {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.app-shell .scan-entry .scanner-note {
+  margin-top: 10px;
+}
+
+.app-shell #totalPaymentEdit {
+  min-height: 30px;
+  height: 30px;
+}
+
+.app-shell .form-select {
+  min-height: 40px;
+  border: var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.app-shell .transaction-field .form-select {
+  min-height: 34px;
+  height: 34px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  font-size: 12px;
+}
+
+.report-period {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.report-period .form-select {
+  width: auto;
+  min-height: 38px;
+  border: var(--line);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.report-breakdown {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.app-shell .report-breakdown .card {
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.report-heading {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.report-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: report;
+}
+
+.report-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e9e3d6;
+  font-size: 13px;
+}
+
+.report-list li:last-child {
+  border-bottom: 0;
+}
+
+ol.report-list li:not(.report-empty)::before {
+  counter-increment: report;
+  content: counter(report) ".";
+  position: absolute;
+  margin-left: -1.4em;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+ol.report-list {
+  padding-left: 1.4em;
+}
+
+.report-list .report-name {
+  overflow: hidden;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.report-list .report-detail {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.report-list .report-empty {
+  display: block;
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .report-breakdown {
+    grid-template-columns: 1fr;
+  }
+
+  .report-period {
+    justify-content: flex-start;
+  }
+}
+
+.report-list li {
+  position: relative;
+}
+
+.app-shell #sales_transactions_table td.text-end,
+.app-shell #sales_transactions_table td.text-center,
+.app-shell #datatable td.text-end {
+  white-space: nowrap;
+}
+
+ol.report-list li:not(.report-empty)::before {
+  top: 8px;
+}
+
+.store-form-grid {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 20px;
+}
+
+.store-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.store-field {
+  display: block;
+  margin: 0;
+}
+
+.store-field-wide {
+  grid-column: 1 / -1;
+}
+
+.store-field-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.store-field-label small {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.store-logo img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 10px;
+  padding: 6px;
+  border: var(--line);
+  border-radius: 8px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.store-logo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.store-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .store-form-grid,
+  .store-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.app-shell .config-value-cell {
+  overflow-wrap: anywhere;
+}
+
+.store-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.store-check input {
+  width: 18px;
+  height: 18px;
+}
+
+.app-footer {
+  margin: 28px 2px 0;
+  padding-top: 16px;
+  border-top: 2px dashed #c9bfa9;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.app-footer p {
+  margin: 0 0 4px;
+}
+
+.app-footer a {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.app-shell #tableSalesData .cart-unit-price {
+  display: none;
+}
+
+/* Phones: "Rp 32.000" does not fit five columns. The Price column collapses
+   and the unit price shows under the product name instead. */
+@media (max-width: 576px) {
+  .app-shell #tableSalesData .cart-quantity-column {
+    width: 28px;
+  }
+
+  .app-shell #tableSalesData .cart-price-column {
+    width: 0;
+  }
+
+  .app-shell #tableSalesData .cart-total-column {
+    width: 31%;
+  }
+
+  .app-shell #tableSalesData .cart-operation-column {
+    width: 60px;
+  }
+
+  .app-shell #tableSalesData .cart-price-cell {
+    padding: 0;
+    overflow: hidden;
+    border-right: 0;
+    border-left: 0;
+    font-size: 0;
+  }
+
+  .app-shell #tableSalesData thead th {
+    letter-spacing: 0;
+  }
+
+  .app-shell #tableSalesData .cart-product-cell {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell #tableSalesData .cart-unit-price {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 10px;
+    white-space: nowrap;
+  }
+}
+
+/* iOS and iPadOS Safari zoom into any field under 16px when it is tapped, which
+   shifts the whole page. Phones and touch tablets get 16px fields. Kept last so
+   it wins over the compact field sizes above. */
+@media (max-width: 760px), (pointer: coarse) {
+  .app-shell .form-control,
+  .app-shell .form-select,
+  .app-shell .custom-select,
+  .app-shell .input-group > .form-select,
+  .app-shell .transaction-field .form-control,
+  .app-shell .transaction-field .form-select,
+  .report-period .form-select {
+    font-size: 16px;
+  }
+}
+
+/* Small phones (320 to 359px): keep the four page links on one row. */
+@media (max-width: 359px) {
+  .app-nav .nav-link {
+    padding: 8px 6px;
+    font-size: 11px;
   }
 }

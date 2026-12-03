@@ -4,12 +4,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Local-only guarantee: the browser refuses any request to another server. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="theme-color" content="#ffd84d">
   <meta name="description" content="POS Lite transaction receipt.">
   <title>Receipt · POS Lite</title>
-  <link rel="icon" type="image/png" href="https://i.ibb.co.com/cK1Ss7vL/poslite-logo.png">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css"
-    integrity="sha512-KfkfwYDsLkIlwQp6LFnl8zNdLGxu9YAA1QvwINks4PhcElQSvqcyVLLD9aMhXd13uQjoXtEKNosOWaZqXgel0g=="
-    crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="icon" type="image/png" href="./assets/icons/favicon-48.png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./vendor/fontawesome-6.1.1/css/all.min.css">
   <link rel="stylesheet" href="./css/pos.css">
   <style>
     .receipt-shell {
@@ -154,6 +157,13 @@
       font-weight: 750;
       text-align: center;
       white-space: pre-line;
+    }
+
+    .receipt-branding {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 10px;
+      text-align: center;
     }
 
     .receipt-empty {
@@ -334,6 +344,12 @@
         font-weight: 400;
       }
 
+      .receipt-branding {
+        margin-top: 6px;
+        color: #000;
+        font-size: 8px;
+      }
+
       .receipt-embedded .receipt-shell {
         width: 100%;
         max-width: 72mm;
@@ -375,11 +391,14 @@
       </div>
       <div class="receipt-totals" id="totalPrice"></div>
       <p class="receipt-thanks" id="receipt_footer"></p>
+      <p class="receipt-branding" id="receipt_branding" hidden></p>
     </article>
   </main>
 
   <script src="js/localstoragedb.min.js"></script>
   <script src="js/database.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/format.js"></script>
   <script>
     function setReceiptMeta(label, value) {
       var item = document.createElement("div");
@@ -401,7 +420,7 @@
       var labelNode = document.createElement("span");
       labelNode.textContent = label;
       var valueNode = document.createElement("strong");
-      valueNode.textContent = Number(value || 0).toLocaleString();
+      valueNode.textContent = formatMoney(value);
       row.appendChild(labelNode);
       row.appendChild(valueNode);
       document.getElementById("totalPrice").appendChild(row);
@@ -426,6 +445,14 @@
       document.getElementById("merchant_name").textContent = queryConfig("merchant_name") || "POS Lite";
       document.getElementById("merchant_address").textContent = queryConfig("merchant_address");
       document.getElementById("receipt_footer").textContent = queryConfig("receipt_footer");
+      // Every printed receipt tells customers where the free app comes from.
+      // Shops can switch it off with the receipt_branding setting.
+      if (queryConfig("receipt_branding") !== "off") {
+        var branding = document.getElementById("receipt_branding");
+        branding.textContent = "Made with POS Lite, the free cashier app: " +
+          POS_LITE.appUrl.replace(/^https?:\/\//, "");
+        branding.hidden = false;
+      }
 
       var logoUrl = queryConfig("merchant_logo");
       if (logoUrl) {
@@ -448,7 +475,8 @@
       var tableBody = document.getElementById("tableSales");
       (Array.isArray(transaction.data) ? transaction.data : []).forEach(function (product) {
         var row = document.createElement("tr");
-        [product.product_name, product.product_qty, product.product_price, product.product_price_total]
+        [product.product_name, formatCount(product.product_qty), formatMoney(product.product_price),
+          formatMoney(product.product_price_total)]
           .forEach(function (value, index) {
             var cell = document.createElement("td");
             cell.textContent = value === null || value === undefined ? "" : String(value);
@@ -462,7 +490,8 @@
 
       setReceiptTotal("Total", transaction.total, true);
       setReceiptTotal("Payment", transaction.payment, false);
-      setReceiptTotal("Change", transaction.change, false);
+      var change = Number(transaction.change) || 0;
+      setReceiptTotal(change < 0 ? "Amount due" : "Change", Math.abs(change), false);
     }
 
     function showMissingReceipt() {

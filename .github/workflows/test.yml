@@ -1,0 +1,20 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          # Newest stable Node (26 is both the current release and the active LTS).
+          # check-latest picks up every 26.x patch without editing this file.
+          node-version: 26
+          check-latest: true
+      # No npm install: the tests use Node's built-in runner.
+      # List the files: newer Node versions run a bare directory argument as one file and fail.
+      - run: node --test tests/*.test.js
