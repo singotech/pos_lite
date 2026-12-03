@@ -11,8 +11,8 @@
   <div class="kicker">Singotech · Audit dan usulan perbaikan</div>
   <h1>POS Lite: kenapa revamp ini layak diterapkan</h1>
   <div class="meta">
-    3 Desember 2026 · Branch <code>revamp/local-first-pos</code> · 14 commit · 28 file aplikasi diubah
-    (+2.169 / −463 baris, di luar folder <code>vendor/</code>)
+    3 Desember 2026 · Branch <code>revamp/local-first-pos</code> · 17 commit aplikasi · 29 file aplikasi diubah
+    (+2.310 / −513 baris, di luar folder <code>vendor/</code> dan dokumen)
   </div>
 </section>
 
@@ -72,7 +72,13 @@ cloud yang dijanjikan seolah sudah ada.</p>
       <td>Halaman Config sebelum revamp.</td><td><span class="tag tag-mid">Sedang</span></td></tr>
   <tr><td>12</td><td>Harga tampil tanpa "Rp", kadang dengan pemisah ribuan gaya Inggris ("654,000"), kadang tanpa pemisah ("64000").</td><td>Halaman penjualan dan keranjang transaksi.</td><td><span class="tag tag-low">Rendah</span></td></tr>
   <tr><td>13</td><td>Kode dan nama produk wajib minimal 5 karakter. Produk seperti "Teh" ditolak.</td><td>Validasi di form produk dan impor CSV.</td><td><span class="tag tag-low">Rendah</span></td></tr>
-  <tr><td>14</td><td>Belum ada unit test dan CI.</td><td>Tidak ada folder test atau workflow.</td><td><span class="tag tag-low">Rendah</span></td></tr>
+  <tr><td>14</td><td>Di iPhone dan iPad, halaman membesar sendiri setiap kali kasir mengetuk kotak isian, lalu harus diperkecil lagi.</td>
+      <td>Font kotak isian 12 sampai 13 px. Safari di iOS memperbesar halaman untuk isian di bawah 16 px.</td><td><span class="tag tag-mid">Sedang</span></td></tr>
+  <tr><td>15</td><td>Impor ulang CSV produk atau pengaturan merusak nilai yang diawali - + = @. Contoh: "--- Terima kasih ---" kembali sebagai "'--- Terima kasih ---".</td>
+      <td>Ekspor lalu impor ulang lewat halaman Config.</td><td><span class="tag tag-low">Rendah</span></td></tr>
+  <tr><td>16</td><td>Baris tambah produk dan tambah pengaturan berupa kotak kosong tanpa petunjuk dan tanpa label untuk pembaca layar.</td>
+      <td>Pemeriksaan label di halaman Products dan Config.</td><td><span class="tag tag-low">Rendah</span></td></tr>
+  <tr><td>17</td><td>Belum ada unit test dan CI.</td><td>Tidak ada folder test atau workflow.</td><td><span class="tag tag-low">Rendah</span></td></tr>
 </table>
 
 <h2>3. Improvement yang sudah diterapkan dan alasannya</h2>
@@ -155,13 +161,34 @@ cloud yang dijanjikan seolah sudah ada.</p>
     <li><code>make run</code> memakai port 8080 dan hanya bisa diakses dari komputer itu sendiri (127.0.0.1).</li>
     <li>Kode dan nama produk boleh pendek ("T1", "Teh").</li>
     <li>Kotak pencarian tidak lagi menyempit di samping pilihan filter.</li>
-    <li>Tidak ada scroll horizontal di layar 1280 px maupun ponsel 375 px.</li>
+    <li>Ekspor lalu impor ulang CSV mengembalikan nilai persis seperti aslinya, termasuk "+62 812..." dan "--- Terima kasih ---".</li>
+    <li>Baris tambah produk dan tambah pengaturan punya petunjuk isian dan label untuk pembaca layar. Kolom harga membuka keypad angka di ponsel.</li>
   </ul>
 </div>
 
 <div class="item">
-  <h3>3.10 Unit test dan CI</h3>
-  <p>21 unit test untuk CSV, format uang, backup dan laporan. GitHub Actions menjalankannya di setiap push.</p>
+  <h3>3.10 Rapi di desktop, tablet dan ponsel</h3>
+  <p>Kelima halaman diperiksa di tujuh ukuran layar: 1440, 1280, 1024, 768, 414, 375 dan 320 px, dengan emulasi
+  layar sentuh untuk tablet dan ponsel. Yang diperbaiki:</p>
+  <ul>
+    <li><strong>Keranjang di ponsel.</strong> Setelah angka memakai format Rupiah, kolom harga dan total sempat bertumpuk
+    di layar ponsel ("Rp 32.000Rp 64.000"). Masalah ini ditemukan saat audit ulang dan sudah diperbaiki. Di bawah 577 px
+    harga satuan kini tampil kecil di bawah nama produk, sehingga Qty, Total dan tombol +/− punya ruang cukup.</li>
+    <li><strong>Tidak ada zoom otomatis di iPhone dan iPad.</strong> Kotak isian di perangkat sentuh memakai 16 px.</li>
+    <li><strong>Tabel produk dan pengaturan di tablet.</strong> Tombol ubah dan hapus kini bersebelahan, jadi satu produk
+    hanya satu baris.</li>
+    <li><strong>Menu.</strong> Di tablet, logo di atas menu agar tombol Install app tidak turun baris. Di ponsel 320 px, keempat menu tetap satu baris.</li>
+  </ul>
+  <p class="why"><strong>Kenapa bagus:</strong> banyak pelaku usaha kecil memakai ponsel atau tablet murah sebagai
+  kasir. Angka yang bertumpuk atau layar yang membesar sendiri membuat aplikasi terasa rusak, padahal fungsinya benar.</p>
+  <p class="why"><strong>Verifikasi:</strong> 35 kombinasi halaman dan ukuran layar: 0 scroll ke samping, 0 angka
+  terpotong di keranjang, 0 kotak isian tanpa label, 0 error di console, 0 request ke luar. Uji simpan penjualan dari
+  ponsel: nama, jumlah dan total tersimpan benar.</p>
+</div>
+
+<div class="item">
+  <h3>3.11 Unit test dan CI</h3>
+  <p>22 unit test untuk CSV, format uang, backup dan laporan. GitHub Actions menjalankannya di setiap push.</p>
   <p class="why"><strong>Kenapa bagus:</strong> fungsi yang menyentuh uang dan data pelanggan tidak boleh rusak diam-diam
   saat fitur baru ditambahkan. Ini juga menjadi dasar kode yang dipakai ulang untuk edisi cloud.</p>
 </div>

@@ -39,7 +39,9 @@
   <tr><td>Penguncian lokal</td><td>Tidak ada, halaman memuat file dari CDN</td><td>Content-Security-Policy: browser menolak kirim data ke server lain</td></tr>
   <tr><td>Keamanan library</td><td>jQuery 3.2.1 (CVE-2019-11358, CVE-2020-11022)</td><td>jQuery dihapus, Bootstrap 5.3.8</td></tr>
   <tr><td>Merek Singotech</td><td>Tidak diperkenalkan</td><td>Footer setiap halaman, baris di setiap struk, ajakan POS Lite Cloud</td></tr>
-  <tr><td>Pengujian</td><td>Tidak ada</td><td>21 unit test, dijalankan otomatis di GitHub Actions</td></tr>
+  <tr><td>Ponsel dan tablet</td><td>Halaman membesar sendiri di iPhone dan iPad setiap kotak isian diketuk</td><td>Kotak isian 16 px, keranjang dan tabel rapi dari 320 px sampai 1440 px</td></tr>
+  <tr><td>Impor ulang CSV</td><td>"--- Terima kasih ---" kembali sebagai "'--- Terima kasih ---"</td><td>Nilai kembali persis seperti aslinya</td></tr>
+  <tr><td>Pengujian</td><td>Tidak ada</td><td>22 unit test, dijalankan otomatis di GitHub Actions</td></tr>
 </table>
 
 <h2 class="page-break">2. Halaman transaksi</h2>
@@ -107,15 +109,20 @@
     <figcaption>Form toko, unggah logo dari perangkat, pilihan baris merek di struk. Di bawahnya: backup, restore, meteran penyimpanan.</figcaption></figure>
 </div>
 
-<h2>8. Tampilan ponsel</h2>
+<h2 class="page-break">8. Tampilan ponsel dan tablet</h2>
 <div class="compare">
-  <figure><img src="img/after-mobile.png" alt="Versi baru di layar ponsel 375 px" style="width:62%"></figure>
-  <div>
-    <p>Lebar 375 px (ukuran iPhone SE dan banyak ponsel Android). Tidak ada scroll horizontal di semua halaman.</p>
+  <figure><span class="label-after">Sesudah</span><img src="img/after-mobile.png" alt="Halaman transaksi di ponsel 375 px" style="width:78%">
+    <figcaption>Halaman transaksi di ponsel 375 px.</figcaption></figure>
+  <figure><span class="label-after">Sesudah</span><img src="img/after-mobile-cart.png" alt="Keranjang di ponsel 375 px">
+    <figcaption>Keranjang di ponsel. Harga satuan pindah ke bawah nama produk agar Qty, Total dan tombol +/− tidak bertumpuk.</figcaption></figure>
+</div>
+<div>
+    <p>Kelima halaman diperiksa di 1440, 1280, 1024, 768, 414, 375 dan 320 px dengan emulasi layar sentuh untuk
+    tablet dan ponsel. Hasilnya: tidak ada scroll ke samping, tidak ada angka keranjang yang terpotong, kotak isian
+    16 px sehingga iPhone dan iPad tidak membesar sendiri, dan tombol ubah/hapus di tabel tetap satu baris.</p>
     <p>Footer di setiap halaman berbunyi: <em>"POS Lite 2.0.0 is free and works offline. Your data stays on this device.
     Made by Singotech."</em> disusul ajakan <em>"Running more than one outlet, or need sales on every device? POS Lite Cloud
     is coming soon. Talk to Singotech"</em>.</p>
-  </div>
 </div>
 
 <h2 class="page-break">9. Hasil uji</h2>
@@ -129,13 +136,16 @@
   <tr><td>Reset total lalu restore backup</td><td>Fitur tidak ada</td><td><span class="tag tag-good">Lulus</span> 20 produk, 8 pengaturan, 14 penjualan kembali</td></tr>
   <tr><td>Scanner USB (simulasi ketikan cepat + Enter)</td><td>Harus buka dialog pencarian dulu</td><td><span class="tag tag-good">Lulus</span> barang masuk keranjang</td></tr>
   <tr><td>Update aplikasi untuk pengguna lama</td><td>Tidak ada cache</td><td><span class="tag tag-good">Lulus</span> versi lama di cache diganti otomatis</td></tr>
-  <tr><td>Layar 1280 px dan 375 px</td><td>Tidak diuji</td><td><span class="tag tag-good">Lulus</span> tanpa scroll horizontal</td></tr>
-  <tr><td>Unit test <code>node --test</code></td><td>Tidak ada</td><td><span class="tag tag-good">21/21 lulus</span></td></tr>
+  <tr><td>5 halaman di 7 ukuran layar (320 sampai 1440 px)</td><td>Tidak diuji</td><td><span class="tag tag-good">Lulus</span> 35 dari 35 tanpa scroll ke samping, angka terpotong atau error</td></tr>
+  <tr><td>Simpan penjualan dari ponsel</td><td>Tidak diuji</td><td><span class="tag tag-good">Lulus</span> nama, jumlah dan total tersimpan benar</td></tr>
+  <tr><td>Ekspor lalu impor ulang CSV pengaturan</td><td><span class="tag tag-high">Gagal</span> muncul tanda ' di depan nilai</td><td><span class="tag tag-good">Lulus</span> nilai kembali persis</td></tr>
+  <tr><td>Unit test <code>node --test</code></td><td>Tidak ada</td><td><span class="tag tag-good">22/22 lulus</span></td></tr>
 </table>
 
 <h2>10. Daftar commit</h2>
-<p>14 commit, masing-masing satu perubahan dengan pesan yang menjelaskan alasannya. Total 28 file aplikasi diubah,
-+2.169 dan −463 baris (di luar library pihak ketiga di <code>vendor/</code>).</p>
+<p>17 commit aplikasi, masing-masing satu perubahan dengan pesan yang menjelaskan alasannya, ditambah commit untuk
+dokumen laporan ini. Total 29 file aplikasi diubah, +2.310 dan −513 baris (di luar library pihak ketiga di
+<code>vendor/</code> dan dokumen).</p>
 <table>
   <tr><th>Commit</th><th>Isi</th></tr>
   <tr><td><code>466ff4e</code></td><td>fix(dev): serve on port 8080 instead of browser-blocked port 6000</td></tr>
@@ -152,6 +162,9 @@
   <tr><td><code>24f8ae1</code></td><td>feat(brand): introduce Singotech in the app and on every receipt</td></tr>
   <tr><td><code>12fec20</code></td><td>test: unit tests for CSV, money formatting, backups and sales reports</td></tr>
   <tr><td><code>7d9ed0f</code></td><td>docs: document the local-only guarantee, new features and settings</td></tr>
+  <tr><td><code>16ca618</code></td><td>fix(csv): keep values starting with - + = @ intact after re-importing an export</td></tr>
+  <tr><td><code>32c74de</code></td><td>fix(a11y): label and hint the add-product and add-setting fields</td></tr>
+  <tr><td><code>a7c427d</code></td><td>fix(layout): readable cart and tables on phones and tablets</td></tr>
 </table>
 
 <h2>11. Cara mencoba</h2>
