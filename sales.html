@@ -180,6 +180,7 @@
   <script src="js/app.js"></script>
   <script src="js/alerts.js"></script>
   <script src="js/csv.js"></script>
+  <script src="js/backup.js"></script>
   <script>
     var transactions = [];
     var transactionPage = 1;
@@ -676,6 +677,38 @@
 
     document.getElementById("filter_value").addEventListener("input", onSearchTransaction);
     allTransactions();
+
+    // Local-only means the shop owner is the only one holding a copy of their
+    // data. Nudge them weekly once there is something worth losing.
+    function renderBackupReminder() {
+      var existing = document.getElementById("backup_reminder");
+      if (existing) {
+        existing.remove();
+      }
+      var days = daysSinceLastBackup();
+      if (transactions.length === 0 || (days !== null && days < BACKUP_REMINDER_DAYS)) {
+        return;
+      }
+      var banner = document.createElement("div");
+      banner.id = "backup_reminder";
+      banner.className = "app-banner";
+      banner.setAttribute("role", "status");
+      var text = document.createElement("span");
+      text.textContent = (days === null ? "You have not downloaded a backup yet. " : "Your last backup was " + days + " days ago. ") +
+        transactions.length + " transactions exist only in this browser.";
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "button button-small button-primary";
+      button.innerHTML = '<i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Download backup now';
+      button.addEventListener("click", function () {
+        downloadFullBackup();
+        renderBackupReminder();
+      });
+      banner.appendChild(text);
+      banner.appendChild(button);
+      document.getElementById("page-title").insertAdjacentElement("afterend", banner);
+    }
+    renderBackupReminder();
   </script>
 </body>
 
