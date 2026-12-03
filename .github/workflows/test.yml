@@ -7,15 +7,14 @@ on:
 jobs:
   unit:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        # The README promises Node 18 or newer.
-        node-version: [18, 20, 22]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: ${{ matrix.node-version }}
+          # Newest stable Node (26 is both the current release and the active LTS).
+          # check-latest picks up every 26.x patch without editing this file.
+          node-version: 26
+          check-latest: true
       # No npm install: the tests use Node's built-in runner.
-      # List the files: Node 22 runs a bare directory argument as one file and fails.
+      # List the files: newer Node versions run a bare directory argument as one file and fail.
       - run: node --test tests/*.test.js

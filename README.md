@@ -33,7 +33,7 @@ No build step and nothing to install.
 ```sh
 make run          # serves on http://localhost:8080
 make run PORT=9000
-make test         # unit tests, Node 18+
+make test         # unit tests, Node 18 or newer (CI runs Node 26)
 ```
 
 Port 6000 was the previous default; browsers block it (`ERR_UNSAFE_PORT`), so do not use it.
