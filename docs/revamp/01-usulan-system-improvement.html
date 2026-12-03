@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Usulan System Improvement POS Lite</title>
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+
+<section class="cover">
+  <div class="kicker">Singotech · Audit dan usulan perbaikan</div>
+  <h1>POS Lite: kenapa revamp ini layak diterapkan</h1>
+  <div class="meta">
+    3 Desember 2026 · Branch <code>revamp/local-first-pos</code> · 14 commit · 28 file aplikasi diubah
+    (+2.169 / −463 baris, di luar folder <code>vendor/</code>)
+  </div>
+</section>
+
+<div class="summary">
+  <p><strong>Ringkasan.</strong> POS Lite dibuat gratis agar pelaku usaha memakai dan mengenal Singotech. Audit menemukan
+  bahwa versi sebelumnya belum memenuhi tujuan itu: aplikasi tidak bisa dibuka lewat perintah bawaan, rusak saat
+  internet mati, bisa kehilangan transaksi tanpa pesan apa pun, mencatat uang bayar dengan salah, dan tidak
+  memperkenalkan Singotech kepada pengguna maupun pembelinya.</p>
+  <p>Revamp memperbaiki semua temuan itu, menambah fitur yang dibutuhkan kasir harian, dan mengunci aplikasi agar
+  <strong>hanya bisa bekerja lokal</strong>. Penguncian ini dipasang di level browser (Content-Security-Policy),
+  bukan sekadar janji, sehingga garis antara edisi gratis dan edisi cloud berbayar jelas dan tidak bisa
+  dilewati tanpa mengubah kode.</p>
+  <p style="margin:0">Semua klaim di dokumen ini diuji langsung di browser atau lewat unit test. Angka pasar diambil dari
+  sumber yang dicantumkan di halaman terakhir.</p>
+</div>
+
+<h2>1. Tujuan produk dan batas gratis vs berbayar</h2>
+<p>Agar edisi gratis menarik tanpa memakan pasar edisi cloud, batasnya ditarik pada satu pertanyaan:
+<em>apakah fitur ini butuh server?</em> Kalau tidak, fitur masuk edisi gratis. Kalau butuh, fitur menjadi alasan
+untuk upgrade.</p>
+<table>
+  <tr><th style="width:50%">POS Lite (gratis, lokal)</th><th>POS Lite Cloud (berbayar, nanti)</th></tr>
+  <tr><td>Satu perangkat, data tersimpan di browser perangkat itu</td><td>Data tersinkron di banyak perangkat</td></tr>
+  <tr><td>Kasir, produk, laporan penjualan per periode</td><td>Banyak outlet dan laporan gabungan</td></tr>
+  <tr><td>Backup manual ke satu file</td><td>Backup otomatis ke server</td></tr>
+  <tr><td>Bekerja penuh tanpa internet</td><td>Pemilik memantau penjualan dari mana saja</td></tr>
+  <tr><td>Tanpa akun, tanpa pelacakan</td><td>Akun, hak akses kasir, dukungan</td></tr>
+</table>
+<p>Aplikasi menyebut edisi cloud sebagai "coming soon" dan mengarahkan ke <code>singotech.id</code>. Tidak ada fitur
+cloud yang dijanjikan seolah sudah ada.</p>
+
+<h2>2. Temuan audit</h2>
+<p>Tingkat menunjukkan dampak ke pengguna dan ke tujuan bisnis. Kolom bukti menjelaskan cara temuan dibuktikan.</p>
+<table>
+  <tr><th>#</th><th>Temuan</th><th>Bukti</th><th>Tingkat</th></tr>
+  <tr><td>1</td><td>Transaksi hilang tanpa pesan saat penyimpanan browser penuh. Keranjang dikosongkan seolah sudah tersimpan.</td>
+      <td>Penyimpanan diisi sampai penuh, lalu satu penjualan disimpan. Jumlah penjualan tetap 14, tidak ada pesan error.</td><td><span class="tag tag-high">Tinggi</span></td></tr>
+  <tr><td>2</td><td>Uang bayar tercatat salah. Kasir mengetik Rp100.000 lalu klik "Paid", sistem mencatat bayar Rp64.000 dan kembalian 0.</td>
+      <td>Diulang di browser dengan total Rp64.000. Struk dan laporan memakai angka yang salah.</td><td><span class="tag tag-high">Tinggi</span></td></tr>
+  <tr><td>3</td><td>Aplikasi rusak tanpa internet. Scanner kamera gagal, ikon hilang, tata letak berantakan.</td>
+      <td>Mode offline: error <code>Html5QrcodeScanner is not defined</code>. Bootstrap, Font Awesome, jQuery dan scanner dimuat dari CDN.</td><td><span class="tag tag-high">Tinggi</span></td></tr>
+  <tr><td>4</td><td>Tidak ada backup satu file. Bila browser dibersihkan atau perangkat rusak, pemulihan butuh tiga file yang harus diingat untuk diunduh satu per satu.</td>
+      <td>Produk, penjualan dan pengaturan diekspor sebagai tiga CSV terpisah dari tiga halaman berbeda.</td><td><span class="tag tag-high">Tinggi</span></td></tr>
+  <tr><td>5</td><td>Aplikasi dan struk tidak memperkenalkan Singotech, padahal itu tujuan utama produk gratis ini.</td>
+      <td>Pencarian teks "Singotech" di kode: hanya muncul sebagai contoh nama Wi-Fi di catatan kaki struk. Tidak ada tautan ke singotech.id.</td><td><span class="tag tag-high">Tinggi</span></td></tr>
+  <tr><td>6</td><td><code>make run</code> memakai port 6000, yang diblokir Chrome dan Edge.</td>
+      <td>Membuka <code>localhost:6000</code> menghasilkan <code>ERR_UNSAFE_PORT</code>.</td><td><span class="tag tag-mid">Sedang</span></td></tr>
+  <tr><td>7</td><td>jQuery 3.2.1 memiliki celah keamanan yang sudah diketahui umum.</td>
+      <td>CVE-2019-11358 dan CVE-2020-11022 (database Snyk).</td><td><span class="tag tag-mid">Sedang</span></td></tr>
+  <tr><td>8</td><td>Logo bawaan diambil dari layanan hosting gambar pihak ketiga.</td>
+      <td>Setiap struk memanggil server luar, dan logo kosong saat offline.</td><td><span class="tag tag-mid">Sedang</span></td></tr>
+  <tr><td>9</td><td>Laporan hanya menampilkan total hari ini. Tidak ada pilihan periode, produk terlaris, omzet per metode bayar, atau total belum dibayar.</td>
+      <td>Halaman Sales sebelum revamp (lihat dokumen perbandingan).</td><td><span class="tag tag-mid">Sedang</span></td></tr>
+  <tr><td>10</td><td>Tidak bisa dipasang sebagai aplikasi (PWA) dan tidak ada cache offline.</td>
+      <td>Tidak ada manifest dan service worker.</td><td><span class="tag tag-mid">Sedang</span></td></tr>
+  <tr><td>11</td><td>Pengaturan toko hanya lewat tabel key/value teknis. Logo harus berupa URL.</td>
+      <td>Halaman Config sebelum revamp.</td><td><span class="tag tag-mid">Sedang</span></td></tr>
+  <tr><td>12</td><td>Harga tampil tanpa "Rp", kadang dengan pemisah ribuan gaya Inggris ("654,000"), kadang tanpa pemisah ("64000").</td><td>Halaman penjualan dan keranjang transaksi.</td><td><span class="tag tag-low">Rendah</span></td></tr>
+  <tr><td>13</td><td>Kode dan nama produk wajib minimal 5 karakter. Produk seperti "Teh" ditolak.</td><td>Validasi di form produk dan impor CSV.</td><td><span class="tag tag-low">Rendah</span></td></tr>
+  <tr><td>14</td><td>Belum ada unit test dan CI.</td><td>Tidak ada folder test atau workflow.</td><td><span class="tag tag-low">Rendah</span></td></tr>
+</table>
+
+<h2>3. Improvement yang sudah diterapkan dan alasannya</h2>
+<p>Setiap poin berisi apa yang berubah, kenapa ini bagus untuk bisnis, dan bagaimana sudah diverifikasi.</p>
+
+<div class="item">
+  <h3>3.1 Penjualan tidak pernah hilang diam-diam</h3>
+  <p>Setiap penyimpanan dicek. Kalau gagal, kasir mendapat pesan jelas dan keranjang tidak dikosongkan. Pengaturan
+  menampilkan meteran penyimpanan, dan semua halaman memberi peringatan saat terpakai 80%.</p>
+  <p class="why"><strong>Kenapa bagus:</strong> kehilangan transaksi adalah kesalahan paling mahal untuk aplikasi kasir.
+  Satu kejadian cukup untuk membuat pengguna berhenti dan bercerita buruk tentang produk Singotech.</p>
+  <p class="why"><strong>Verifikasi:</strong> penyimpanan dibuat penuh, penjualan disimpan, muncul pesan dan isi keranjang tetap ada.</p>
+</div>
+
+<div class="item">
+  <h3>3.2 Alur bayar dan kembalian yang benar</h3>
+  <p>Mengetik uang diterima yang sama atau lebih besar dari total otomatis menandai "Paid" dan menghitung kembalian.
+  Pembayaran sebagian menampilkan "Amount due". Semua angka tampil dalam Rupiah (Rp 64.000).</p>
+  <p class="why"><strong>Kenapa bagus:</strong> laporan dan struk dipakai pemilik untuk menghitung kas. Angka yang
+  salah membuat aplikasi tidak bisa dipercaya.</p>
+  <p class="why"><strong>Verifikasi:</strong> total Rp64.000, bayar Rp100.000, tercatat Paid dengan kembalian Rp36.000.</p>
+</div>
+
+<div class="item">
+  <h3>3.3 Bekerja penuh tanpa internet dan bisa dipasang seperti aplikasi</h3>
+  <p>Semua library, font, ikon dan suara dibundel di repo. Service worker menyimpan semua halaman, jadi setelah
+  kunjungan pertama aplikasi terbuka tanpa internet. Chrome, Edge dan Android menawarkan tombol "Install app".
+  jQuery lama dan Bootstrap 4 dihapus, diganti Bootstrap 5.3.8.</p>
+  <p class="why"><strong>Kenapa bagus:</strong> warung dan toko kecil sering punya koneksi tidak stabil. Kasir yang
+  berhenti saat sinyal hilang tidak akan dipakai. Ikon di layar utama juga membuat aplikasi dibuka setiap hari.</p>
+  <p class="why"><strong>Verifikasi:</strong> kelima halaman dibuka dalam mode offline: 0 request ke luar, 0 error di console.</p>
+</div>
+
+<div class="item">
+  <h3>3.4 Backup dan restore satu file, dengan pengingat mingguan</h3>
+  <p>Satu tombol menyimpan produk, pengaturan dan penjualan ke satu file JSON. Restore memeriksa seluruh isi file
+  sebelum mengganti data. Halaman Sales mengingatkan bila belum ada backup dalam 7 hari.</p>
+  <p class="why"><strong>Kenapa bagus:</strong> ini satu-satunya perlindungan data di edisi lokal. Fitur ini juga
+  memperlihatkan nilai edisi cloud (backup otomatis) tanpa membuat edisi gratis terasa dibatasi.</p>
+  <p class="why"><strong>Verifikasi:</strong> reset total lalu restore, kembali 20 produk, 8 pengaturan dan 14 penjualan.</p>
+</div>
+
+<div class="item">
+  <h3>3.5 Laporan penjualan yang menjawab pertanyaan pemilik</h3>
+  <p>Sebelumnya hanya ada total hari ini. Kini ada pilihan periode (hari ini, 7 hari, 30 hari, semua), jumlah
+  transaksi, omzet, total belum dibayar, 5 produk terlaris, dan omzet per metode bayar.</p>
+  <p class="why"><strong>Kenapa bagus:</strong> pemilik usaha kecil butuh jawaban cepat "hari ini laku berapa, barang
+  apa yang paling laris". Ini fitur yang membuat aplikasi dibuka ulang, dan menjadi pintu ke laporan multi outlet di cloud.</p>
+</div>
+
+<div class="item">
+  <h3>3.6 Scanner barcode USB dan input kode</h3>
+  <p>Kotak "Scan or type code" menerima scanner USB atau Bluetooth (alat ini bekerja seperti keyboard). Sebelumnya
+  kasir harus membuka dialog pencarian untuk setiap barang. Kini kasir bisa langsung scan kapan saja. Scanner kamera tetap tersedia dan kini bekerja offline.</p>
+  <p class="why"><strong>Kenapa bagus:</strong> toko yang sudah punya scanner bisa langsung memakai POS Lite tanpa
+  membeli perangkat baru.</p>
+</div>
+
+<div class="item">
+  <h3>3.7 Pengaturan toko lewat form, logo diunggah dari perangkat</h3>
+  <p>Nama toko, alamat, kasir, metode bayar, catatan kaki struk dan logo diatur lewat form biasa. Logo diperkecil
+  ke 256 px dan disimpan di perangkat, bukan di server luar.</p>
+  <p class="why"><strong>Kenapa bagus:</strong> pemilik toko bisa mencetak struk dengan identitasnya sendiri dalam
+  beberapa menit, tanpa memahami istilah teknis.</p>
+</div>
+
+<div class="item">
+  <h3>3.8 Singotech hadir di aplikasi dan di setiap struk</h3>
+  <p>Footer di setiap halaman: aplikasi gratis buatan Singotech, data tetap di perangkat, dan ajakan "POS Lite Cloud
+  segera hadir, hubungi Singotech". Setiap struk mencetak "Made with POS Lite, the free cashier app:
+  poslite.singotech.id". Pemilik toko bisa mematikan baris struk ini di pengaturan.</p>
+  <p class="why"><strong>Kenapa bagus:</strong> struk dibaca oleh pembeli, bukan hanya pemilik toko. Setiap transaksi
+  menjadi titik kenal Singotech tanpa biaya iklan. Tombol mati disediakan agar pemilik tidak merasa dipaksa,
+  yang menjaga kepercayaan.</p>
+</div>
+
+<div class="item">
+  <h3>3.9 Perbaikan kecil yang mengurangi gesekan</h3>
+  <ul>
+    <li><code>make run</code> memakai port 8080 dan hanya bisa diakses dari komputer itu sendiri (127.0.0.1).</li>
+    <li>Kode dan nama produk boleh pendek ("T1", "Teh").</li>
+    <li>Kotak pencarian tidak lagi menyempit di samping pilihan filter.</li>
+    <li>Tidak ada scroll horizontal di layar 1280 px maupun ponsel 375 px.</li>
+  </ul>
+</div>
+
+<div class="item">
+  <h3>3.10 Unit test dan CI</h3>
+  <p>21 unit test untuk CSV, format uang, backup dan laporan. GitHub Actions menjalankannya di setiap push.</p>
+  <p class="why"><strong>Kenapa bagus:</strong> fungsi yang menyentuh uang dan data pelanggan tidak boleh rusak diam-diam
+  saat fitur baru ditambahkan. Ini juga menjadi dasar kode yang dipakai ulang untuk edisi cloud.</p>
+</div>
+
+<h2>4. Bagaimana "hanya bisa lokal" dijaga</h2>
+<p>Edisi gratis tidak boleh bisa dipakai sebagai pengganti edisi cloud. Penguncian dilakukan di tiga lapis:</p>
+<table>
+  <tr><th>Lapis</th><th>Cara kerja</th><th>Hasil uji</th></tr>
+  <tr><td>Content-Security-Policy</td>
+      <td>Setiap halaman memasang <code>connect-src 'self'</code>, <code>img-src 'self' data: blob:</code> dan
+      <code>form-action 'none'</code>. Browser menolak mengirim data ke server lain, termasuk bila ada kode baru yang mencoba.</td>
+      <td>Percobaan <code>fetch</code> dan beacon gambar ke host luar diblokir browser.</td></tr>
+  <tr><td>Tanpa ketergantungan luar</td>
+      <td>Semua file pihak ketiga ada di <code>vendor/</code> lengkap dengan versi dan lisensi. Tidak ada CDN.</td>
+      <td>0 request ke luar di kelima halaman.</td></tr>
+  <tr><td>Tanpa server</td>
+      <td>Tidak ada akun, analitik, pelacakan atau sinkronisasi. Data ada di <code>localStorage</code> perangkat.</td>
+      <td>Data hanya ada di browser yang menyimpannya. Tidak ada endpoint server di kode.</td></tr>
+</table>
+<p>Efeknya ke penjualan edisi cloud: pengguna yang tumbuh ke dua kasir, dua outlet, atau ingin memantau dari rumah
+akan menemui batas ini secara wajar, dan footer sudah menunjukkan ke mana mereka harus menghubungi.</p>
+
+<h2>5. Konteks pasar</h2>
+<table>
+  <tr><th>Data</th><th class="num">Angka</th><th>Sumber</th></tr>
+  <tr><td>Jumlah UMKM di Indonesia (Desember 2024)</td><td class="num">sekitar 56,15 juta</td><td>Kementerian UMKM, via detikFinance</td></tr>
+  <tr><td>UMKM yang sudah masuk ekosistem digital</td><td class="num">lebih dari 25 juta</td><td>Kementerian UMKM, via detikFinance</td></tr>
+  <tr><td>Merchant QRIS (Juni 2026)</td><td class="num">44,86 juta</td><td>Bank Indonesia, via Kontan</td></tr>
+  <tr><td>Porsi merchant QRIS yang berupa UMKM</td><td class="num">sekitar 96,68%</td><td>Bank Indonesia, via Kontan</td></tr>
+</table>
+<p>Artinya, puluhan juta usaha kecil sudah terbiasa dengan pembayaran digital tetapi belum tentu punya aplikasi kasir.
+Kasir gratis yang tidak butuh akun dan tetap jalan tanpa sinyal cocok sebagai pintu masuk ke segmen ini. Metode
+bayar QRIS sudah ada di pengaturan bawaan POS Lite.</p>
+
+<h2>6. Langkah berikutnya (belum dikerjakan)</h2>
+<table>
+  <tr><th>Prioritas</th><th>Usulan</th><th>Alasan</th></tr>
+  <tr><td>1</td><td>Tampilan Bahasa Indonesia (dengan pilihan Inggris)</td><td>Antarmuka saat ini berbahasa Inggris, sedangkan target utama adalah UMKM Indonesia.</td></tr>
+  <tr><td>2</td><td>Halaman POS Lite Cloud dan daftar tunggu di singotech.id</td><td>Tombol "Talk to Singotech" sudah ada. Halaman tujuan yang jelas membuat minat bisa diukur. Halaman ini di situs Singotech, bukan di aplikasi, agar aplikasi tetap lokal.</td></tr>
+  <tr><td>3</td><td>Pindah penyimpanan ke IndexedDB</td><td><code>localStorage</code> dibatasi sekitar 5 MB, kira-kira 4.000 penjualan tiga item. IndexedDB jauh lebih besar dan tetap lokal.</td></tr>
+  <tr><td>4</td><td>Stok sederhana, diskon dan pajak</td><td>Fitur yang paling sering dicari setelah kasir dasar. Bisa tetap lokal.</td></tr>
+  <tr><td>5</td><td>Pemberitahuan "versi baru tersedia"</td><td>Saat ini pembaruan aktif pada kunjungan berikutnya. Pemberitahuan membuat perbaikan cepat sampai ke pengguna.</td></tr>
+  <tr><td>6</td><td>Hapus <code>'unsafe-inline'</code> dari CSP</td><td>Memindahkan script inline ke file terpisah memperketat keamanan lagi.</td></tr>
+</table>
+
+<h2>7. Keputusan yang dibutuhkan</h2>
+<ol>
+  <li><strong>Baris merek di struk aktif secara bawaan.</strong> Usulan: tetap aktif, dengan opsi mati di Config.</li>
+  <li><strong>Alamat tujuan ajakan cloud.</strong> Saat ini <code>https://singotech.id</code>. Bisa diganti ke halaman khusus
+  lewat satu nilai di <code>js/app.js</code> (<code>POS_LITE.cloudUrl</code>).</li>
+  <li><strong>Akses push ke repo <code>singotech/pos_lite</code>.</strong> Branch sudah siap, push ditolak karena akun yang
+  dipakai belum punya akses tulis.</li>
+  <li><strong>Jadwal rilis.</strong> Setelah merge ke <code>main</code>, GitHub Pages otomatis memperbarui poslite.singotech.id.
+  Pengguna lama mendapat versi baru pada kunjungan berikutnya.</li>
+</ol>
+
+<h2>8. Metodologi dan sumber</h2>
+<p>Audit dilakukan dengan membaca seluruh kode, menjalankan versi lama dan versi baru berdampingan di Chrome
+(Playwright), mengulang setiap skenario di atas, serta menjalankan <code>node --test</code>. Penulisan mengikuti aturan
+anti-slop: setiap angka berasal dari pengukuran atau sumber yang dicantumkan, dan setiap usulan disertai alasan.</p>
+<ul class="sources">
+  <li>Kontan, "Transaksi Makin Digital, Ini Strategi Pemerintah Dongkrak Bisnis UMKM":
+    https://industri.kontan.co.id/news/transaksi-makin-digital-ini-strategi-pemerintah-dongkrak-bisnis-umkm</li>
+  <li>detikFinance, "Kemen UMKM: Digitalisasi, Pendampingan Berperan Penting agar UMKM Naik Kelas":
+    https://finance.detik.com/berita-ekonomi-bisnis/d-8083800/kemen-umkm-digitalisasi-pendampingan-berperan-penting-agar-umkm-naik-kelas</li>
+  <li>MDN, Storage quotas and eviction criteria:
+    https://developer.mozilla.org/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria</li>
+  <li>Snyk, jquery 3.2.1 vulnerabilities: https://security.snyk.io/package/npm/jquery/3.2.1</li>
+  <li>anti-slop (aturan penulisan dan UI): https://github.com/miqdadbadjuber/anti-slop</li>
+</ul>
+
+<p class="footer-note">Dokumen pendamping: <strong>02-perbandingan-sebelum-sesudah.pdf</strong> berisi tangkapan layar
+sebelum dan sesudah, hasil uji, dan daftar commit.</p>
+
+</body>
+</html>

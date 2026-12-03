@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>POS Lite Sebelum dan Sesudah</title>
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+
+<section class="cover">
+  <div class="kicker">Singotech · Laporan untuk pimpinan</div>
+  <h1>POS Lite: sebelum dan sesudah revamp</h1>
+  <div class="meta">
+    3 Desember 2026 · Versi lama: branch <code>main</code> · Versi baru: branch <code>revamp/local-first-pos</code> (POS Lite 2.0.0)
+  </div>
+</section>
+
+<div class="summary">
+  <p><strong>Intinya.</strong> Versi baru tetap gratis dan tetap hanya bekerja di perangkat pengguna, tetapi kini
+  benar-benar bisa dipakai berjualan setiap hari: jalan tanpa internet, tidak kehilangan transaksi, menghitung
+  kembalian dengan benar, punya laporan omzet, backup satu file, dan memperkenalkan Singotech di setiap struk.</p>
+  <p style="margin:0">Semua tangkapan layar diambil dari kedua versi yang dijalankan berdampingan di Chrome dengan data contoh yang sama.</p>
+</div>
+
+<h2>1. Perbandingan singkat</h2>
+<table class="compact">
+  <tr><th style="width:22%">Aspek</th><th style="width:39%">Sebelum</th><th>Sesudah</th></tr>
+  <tr><td>Menjalankan di komputer</td><td><code>make run</code> di port 6000, diblokir Chrome (<code>ERR_UNSAFE_PORT</code>)</td><td>Port 8080, hanya bisa diakses dari komputer itu sendiri</td></tr>
+  <tr><td>Tanpa internet</td><td>Scanner kamera error, ikon hilang, tampilan rusak</td><td>Kelima halaman normal, 0 request ke luar, 0 error</td></tr>
+  <tr><td>Pasang sebagai aplikasi</td><td>Tidak bisa</td><td>Tombol "Install app" di Chrome, Edge, Android</td></tr>
+  <tr><td>Penyimpanan penuh</td><td>Transaksi hilang, keranjang kosong, tanpa pesan</td><td>Pesan jelas, keranjang tetap, meteran dan peringatan di 80%</td></tr>
+  <tr><td>Bayar Rp100.000 untuk total Rp64.000</td><td>Tercatat bayar Rp64.000, kembalian 0</td><td>Tercatat bayar Rp100.000, kembalian Rp36.000</td></tr>
+  <tr><td>Format uang</td><td>"654,000" atau "64000"</td><td>"Rp 654.000" di semua halaman dan struk</td></tr>
+  <tr><td>Laporan</td><td>Total hari ini dan daftar transaksi</td><td>Periode (hari ini, 7 hari, 30 hari, semua), belum dibayar, 5 terlaris, per metode bayar</td></tr>
+  <tr><td>Backup</td><td>Tiga CSV terpisah dari tiga halaman</td><td>Satu file berisi semua data, restore dengan pengecekan, pengingat 7 hari</td></tr>
+  <tr><td>Scanner USB</td><td>Harus buka dialog "Find products" dulu untuk setiap barang</td><td>Langsung scan kapan saja di halaman transaksi</td></tr>
+  <tr><td>Pengaturan toko</td><td>Tabel key/value, logo berupa URL server luar</td><td>Form biasa, logo diunggah dan disimpan di perangkat</td></tr>
+  <tr><td>Produk nama pendek</td><td>Ditolak bila kurang dari 5 karakter</td><td>Diterima ("T1", "Teh")</td></tr>
+  <tr><td>Penguncian lokal</td><td>Tidak ada, halaman memuat file dari CDN</td><td>Content-Security-Policy: browser menolak kirim data ke server lain</td></tr>
+  <tr><td>Keamanan library</td><td>jQuery 3.2.1 (CVE-2019-11358, CVE-2020-11022)</td><td>jQuery dihapus, Bootstrap 5.3.8</td></tr>
+  <tr><td>Merek Singotech</td><td>Tidak diperkenalkan</td><td>Footer setiap halaman, baris di setiap struk, ajakan POS Lite Cloud</td></tr>
+  <tr><td>Pengujian</td><td>Tidak ada</td><td>21 unit test, dijalankan otomatis di GitHub Actions</td></tr>
+</table>
+
+<h2 class="page-break">2. Halaman transaksi</h2>
+<div class="compare">
+  <figure><span class="label-before">Sebelum</span><img src="img/before-transaction.png" alt="Halaman transaksi versi lama">
+    <figcaption>Angka tanpa Rp. Tidak ada kotak untuk scanner USB.</figcaption></figure>
+  <figure><span class="label-after">Sesudah</span><img src="img/after-transaction.png" alt="Halaman transaksi versi baru">
+    <figcaption>Kotak "Scan or type code", tombol Install app, nama Singotech di header.</figcaption></figure>
+</div>
+
+<h2>3. Tanpa koneksi internet</h2>
+<div class="compare">
+  <figure><span class="label-before">Sebelum</span><img src="img/before-transaction-offline.png" alt="Transaksi versi lama tanpa internet">
+    <figcaption>Scanner kamera hilang (<code>Html5QrcodeScanner is not defined</code>), ikon hilang, tabel keranjang rusak.</figcaption></figure>
+  <figure><span class="label-after">Sesudah</span><img src="img/after-transaction-offline.png" alt="Transaksi versi baru tanpa internet">
+    <figcaption>Tampilan sama persis dengan saat online. Semua file dibundel dan disimpan service worker.</figcaption></figure>
+</div>
+<div class="compare">
+  <figure><span class="label-before">Sebelum</span><img src="img/before-product-offline.png" alt="Halaman produk versi lama tanpa internet">
+    <figcaption>Halaman produk tanpa internet.</figcaption></figure>
+  <figure><span class="label-after">Sesudah</span><img src="img/after-product.png" alt="Halaman produk versi baru">
+    <figcaption>Halaman produk versi baru (tampil sama online maupun offline). Harga dalam Rupiah.</figcaption></figure>
+</div>
+
+<h2 class="page-break">4. Bayar dan kembalian</h2>
+<p>Skenario: total Rp64.000, pembeli membayar Rp100.000.</p>
+<div class="compare">
+  <figure><span class="label-before">Sebelum, langkah 1</span><img src="img/before-cart-payment-entered.png" alt="Versi lama setelah uang diketik">
+    <figcaption>Kasir mengetik 100000.</figcaption></figure>
+  <figure><span class="label-before">Sebelum, langkah 2</span><img src="img/before-cart-paid.png" alt="Versi lama setelah klik Paid">
+    <figcaption>Setelah klik "Paid", bayar berubah jadi 64000 dan kembalian 0. Angka ini yang tersimpan.</figcaption></figure>
+</div>
+<div class="single narrow">
+  <span class="label-after">Sesudah</span>
+  <img src="img/after-cart-paid.png" alt="Versi baru setelah uang diketik">
+  <figcaption>Mengetik Rp100.000 langsung menandai Paid dengan kembalian Rp36.000. Angka ini yang tersimpan dan dicetak.</figcaption>
+</div>
+
+<h2>5. Struk printer thermal</h2>
+<div class="compare">
+  <figure><span class="label-before">Sebelum</span><img src="img/before-receipt-print.png" alt="Struk versi lama">
+    <figcaption>Pemisah ribuan tidak konsisten (18000 dan 62,000).</figcaption></figure>
+  <figure><span class="label-after">Sesudah</span><img src="img/after-receipt-print.png" alt="Struk versi baru">
+    <figcaption>Format Rupiah konsisten. Baris terakhir memperkenalkan POS Lite dan poslite.singotech.id ke setiap pembeli.</figcaption></figure>
+</div>
+
+<h2 class="page-break">6. Laporan penjualan</h2>
+<div class="compare">
+  <figure><span class="label-before">Sebelum</span><img src="img/before-sales.png" alt="Laporan versi lama">
+    <figcaption>Hanya total hari ini, langsung disusul daftar transaksi.</figcaption></figure>
+  <figure><span class="label-after">Sesudah</span><img src="img/after-sales.png" alt="Laporan versi baru">
+    <figcaption>Pilihan periode, omzet, total belum dibayar, 5 produk terlaris, omzet per metode bayar.</figcaption></figure>
+</div>
+<div class="single">
+  <span class="label-after">Sesudah</span>
+  <img src="img/after-backup-reminder.png" alt="Pengingat backup di halaman penjualan">
+  <figcaption>Pengingat muncul bila belum ada backup dalam 7 hari, dengan tombol unduh langsung.</figcaption>
+</div>
+
+<h2 class="page-break">7. Pengaturan</h2>
+<div class="compare">
+  <figure><span class="label-before">Sebelum</span><img src="img/before-config.png" alt="Pengaturan versi lama">
+    <figcaption>Tabel key/value. Logo harus berupa URL gambar di internet.</figcaption></figure>
+  <figure><span class="label-after">Sesudah</span><img src="img/after-config.png" alt="Pengaturan versi baru">
+    <figcaption>Form toko, unggah logo dari perangkat, pilihan baris merek di struk. Di bawahnya: backup, restore, meteran penyimpanan.</figcaption></figure>
+</div>
+
+<h2>8. Tampilan ponsel</h2>
+<div class="compare">
+  <figure><img src="img/after-mobile.png" alt="Versi baru di layar ponsel 375 px" style="width:62%"></figure>
+  <div>
+    <p>Lebar 375 px (ukuran iPhone SE dan banyak ponsel Android). Tidak ada scroll horizontal di semua halaman.</p>
+    <p>Footer di setiap halaman berbunyi: <em>"POS Lite 2.0.0 is free and works offline. Your data stays on this device.
+    Made by Singotech."</em> disusul ajakan <em>"Running more than one outlet, or need sales on every device? POS Lite Cloud
+    is coming soon. Talk to Singotech"</em>.</p>
+  </div>
+</div>
+
+<h2 class="page-break">9. Hasil uji</h2>
+<table>
+  <tr><th>Skenario</th><th>Sebelum</th><th>Sesudah</th></tr>
+  <tr><td>Buka lewat <code>make run</code> di Chrome</td><td><span class="tag tag-high">Gagal</span> ERR_UNSAFE_PORT</td><td><span class="tag tag-good">Lulus</span></td></tr>
+  <tr><td>Lima halaman dibuka tanpa internet</td><td><span class="tag tag-high">Gagal</span> error dan tampilan rusak</td><td><span class="tag tag-good">Lulus</span> 0 request luar, 0 error</td></tr>
+  <tr><td>Kirim data ke server lain lewat <code>fetch</code> dan gambar</td><td>Tidak dicegah</td><td><span class="tag tag-good">Diblokir</span> oleh CSP</td></tr>
+  <tr><td>Simpan penjualan saat penyimpanan penuh</td><td><span class="tag tag-high">Gagal</span> 14 penjualan tetap 14, tanpa pesan</td><td><span class="tag tag-good">Lulus</span> pesan muncul, keranjang tetap</td></tr>
+  <tr><td>Bayar Rp100.000 untuk Rp64.000</td><td><span class="tag tag-high">Gagal</span> kembalian 0</td><td><span class="tag tag-good">Lulus</span> kembalian Rp36.000</td></tr>
+  <tr><td>Reset total lalu restore backup</td><td>Fitur tidak ada</td><td><span class="tag tag-good">Lulus</span> 20 produk, 8 pengaturan, 14 penjualan kembali</td></tr>
+  <tr><td>Scanner USB (simulasi ketikan cepat + Enter)</td><td>Harus buka dialog pencarian dulu</td><td><span class="tag tag-good">Lulus</span> barang masuk keranjang</td></tr>
+  <tr><td>Update aplikasi untuk pengguna lama</td><td>Tidak ada cache</td><td><span class="tag tag-good">Lulus</span> versi lama di cache diganti otomatis</td></tr>
+  <tr><td>Layar 1280 px dan 375 px</td><td>Tidak diuji</td><td><span class="tag tag-good">Lulus</span> tanpa scroll horizontal</td></tr>
+  <tr><td>Unit test <code>node --test</code></td><td>Tidak ada</td><td><span class="tag tag-good">21/21 lulus</span></td></tr>
+</table>
+
+<h2>10. Daftar commit</h2>
+<p>14 commit, masing-masing satu perubahan dengan pesan yang menjelaskan alasannya. Total 28 file aplikasi diubah,
++2.169 dan −463 baris (di luar library pihak ketiga di <code>vendor/</code>).</p>
+<table>
+  <tr><th>Commit</th><th>Isi</th></tr>
+  <tr><td><code>466ff4e</code></td><td>fix(dev): serve on port 8080 instead of browser-blocked port 6000</td></tr>
+  <tr><td><code>615ddc6</code></td><td>feat(offline): bundle all third-party assets so the app runs without internet</td></tr>
+  <tr><td><code>d0b4af0</code></td><td>feat(pwa): installable offline app with a local-only Content-Security-Policy</td></tr>
+  <tr><td><code>e8bb1d3</code></td><td>fix(storage): stop silently losing sales when browser storage is full</td></tr>
+  <tr><td><code>00fd480</code></td><td>feat(backup): one-file full backup and restore with a weekly reminder</td></tr>
+  <tr><td><code>0b0978b</code></td><td>fix(ui): keep search boxes readable next to the filter dropdown</td></tr>
+  <tr><td><code>70de0e0</code></td><td>feat(transaction): USB scanner input, Rupiah amounts and a correct paid/change flow</td></tr>
+  <tr><td><code>e635968</code></td><td>feat(sales): period report with best sellers, payment breakdown and unpaid total</td></tr>
+  <tr><td><code>b007070</code></td><td>fix(product): accept short product codes and names</td></tr>
+  <tr><td><code>ebd56dc</code></td><td>feat(config): store details form with offline logo upload</td></tr>
+  <tr><td><code>8842bbf</code></td><td>fix(pwa): never precache stale files after an update</td></tr>
+  <tr><td><code>24f8ae1</code></td><td>feat(brand): introduce Singotech in the app and on every receipt</td></tr>
+  <tr><td><code>12fec20</code></td><td>test: unit tests for CSV, money formatting, backups and sales reports</td></tr>
+  <tr><td><code>7d9ed0f</code></td><td>docs: document the local-only guarantee, new features and settings</td></tr>
+</table>
+
+<h2>11. Cara mencoba</h2>
+<ol>
+  <li><code>git checkout revamp/local-first-pos</code></li>
+  <li><code>make run</code>, lalu buka <code>http://localhost:8080</code> di Chrome atau Edge.</li>
+  <li>Untuk uji offline: buka sekali, matikan Wi-Fi, lalu muat ulang halaman mana pun.</li>
+  <li><code>make test</code> menjalankan unit test (butuh Node 18 atau lebih baru).</li>
+</ol>
+
+<p class="footer-note">Dokumen pendamping: <strong>01-usulan-system-improvement.pdf</strong> berisi temuan audit lengkap,
+alasan setiap perbaikan, cara edisi gratis dijaga tetap lokal, konteks pasar, dan langkah berikutnya.</p>
+
+</body>
+</html>
