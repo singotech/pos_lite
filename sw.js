@@ -25,6 +25,7 @@ var PRECACHE = [
   "./js/alerts.js",
   "./js/csv.js",
   "./js/backup.js",
+  "./js/format.js",
   "./js/app.js",
   "./assets/beep.mp3",
   "./assets/error.mp3",

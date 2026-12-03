@@ -1018,3 +1018,45 @@ select {
   border: var(--line);
   font-size: 13px;
 }
+
+.app-shell .cart-empty {
+  margin: 0;
+  padding: 18px 8px;
+  border-bottom: 1px dashed #c9bfa9;
+}
+
+.app-shell .scan-entry .transaction-label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.app-shell .scan-entry .form-control {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.app-shell .scan-entry .scanner-note {
+  margin-top: 10px;
+}
+
+.app-shell #totalPaymentEdit {
+  min-height: 30px;
+  height: 30px;
+}
+
+.app-shell .form-select {
+  min-height: 40px;
+  border: var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.app-shell .transaction-field .form-select {
+  min-height: 34px;
+  height: 34px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  font-size: 12px;
+}

@@ -52,7 +52,21 @@
       </div>
 
       <div class="col-lg-4 mb-3">
-        <div class="transaction-label">Scan items</div>
+        <form class="scan-entry card mb-3" onsubmit="onCodeEntered(); return false;">
+          <div class="card-body p-3">
+            <label class="transaction-label" for="scan_code">Scan or type a product code</label>
+            <div class="input-group">
+              <input id="scan_code" class="form-control" type="text" inputmode="search" autocomplete="off"
+                spellcheck="false" placeholder="e.g. 100001" autofocus>
+              <button class="btn btn-primary" type="submit">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> Add
+              </button>
+            </div>
+            <p class="scanner-note mb-0">USB and Bluetooth barcode scanners type into this box. Each scan adds
+              one item. Typing a name instead shows matching products.</p>
+          </div>
+        </form>
+        <div class="transaction-label">Camera scanner</div>
         <div id="reader"></div>
         <p class="scanner-note">Allow camera access to scan product barcodes.</p>
       </div>
@@ -83,10 +97,12 @@
                 <tbody id="tableSales"></tbody>
                 <tfoot class="transaction-total" id="totalPrice"></tfoot>
               </table>
+              <p class="data-empty cart-empty" id="cart_empty">The cart is empty. Scan a barcode or type a product
+                code to add the first item.</p>
               <div class="transaction-details">
                 <div class="transaction-field">
                   <label for="payment_type">Payment type</label>
-                  <select class="form-control" id="payment_type"></select>
+                  <select class="form-select" id="payment_type"></select>
                 </div>
                 <div class="transaction-field">
                   <label for="customer_name">Customer name <span>(optional)</span></label>
@@ -176,6 +192,7 @@
   <script src="js/database.js"></script>
   <script src="js/app.js"></script>
   <script src="js/alerts.js"></script>
+  <script src="js/format.js"></script>
 
   <!-- Scanner -->
   <script src="./vendor/html5-qrcode-2.3.8/html5-qrcode.min.js"></script>
@@ -199,23 +216,71 @@
       onScannerFound(decodedText)
     }
 
-    function onScannerFound(decodedText) {
+    // Shared by the camera scanner and the code box. Returns true when one
+    // product with exactly this code was added to the cart.
+    function addProductByCode(code) {
+      var trimmed = String(code || "").trim()
+      if (!trimmed) {
+        return false
+      }
       lsDB = newSessionDB()
       var products = lsDB.queryAll("products", {
-        query: { product_code: decodedText }
+        query: { product_code: trimmed }
       })
-
-      if (!Array.isArray(products) || products.length != 1) {
-        playScannerSound(scannerErrorSound)
-        alertE("product not found or corrupted")
-        setTimeout(alertClose, 1000)
-        return
+      if (!Array.isArray(products) || products.length !== 1) {
+        return false
       }
-
       var product = products[0]
       var added = onAddToCart(product.ID, product.product_code, product.product_name, product.product_price, 1)
       playScannerSound(added ? scannerBeepSound : scannerErrorSound)
+      return added
     }
+
+    function onScannerFound(decodedText) {
+      if (!addProductByCode(decodedText)) {
+        playScannerSound(scannerErrorSound)
+        alertE("No product uses the code " + decodedText + ". Add it on the Products page first.")
+        setTimeout(alertClose, 1500)
+      }
+    }
+
+    // USB/Bluetooth scanners behave like a keyboard: they type the code and
+    // press Enter. An exact code adds the item; anything else is treated as a
+    // search so the cashier can also type part of a product name.
+    function onCodeEntered() {
+      var input = document.getElementById("scan_code")
+      var value = input.value.trim()
+      if (!value) {
+        return
+      }
+      if (addProductByCode(value)) {
+        input.value = ""
+        input.focus()
+        return
+      }
+      document.getElementById("seach_product_form").style.display = "block"
+      document.getElementById("product_code_search").value = value
+      if (value.length >= 2 && onSearchProduct()) {
+        input.value = ""
+      } else {
+        playScannerSound(scannerErrorSound)
+      }
+      input.focus()
+    }
+
+    // A scan that starts while nothing is focused (for example right after
+    // clicking a cart button) still lands in the code box.
+    document.addEventListener("keydown", function (event) {
+      var target = event.target
+      var typing = target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
+      var dialogOpen = document.querySelector("#customAlert .custom-alert-backdrop")
+      // Space stays with the focused button so keyboard users can still press it.
+      if (typing || dialogOpen || event.ctrlKey || event.metaKey || event.altKey ||
+        event.key.length !== 1 || event.key === " ") {
+        return
+      }
+      document.getElementById("scan_code").focus()
+    })
 
     function onNextScan() {
       html5QrcodeScanner.resume()
@@ -260,7 +325,7 @@
       var input = document.getElementById("product_code_search").value.trim().toLowerCase()
       if (input.length < 2) {
         alertE("Enter at least 2 characters to search products")
-        return
+        return false
       }
 
       lsDB = newSessionDB()
@@ -268,7 +333,7 @@
       if (!Array.isArray(catalog)) {
         console.error("Product search expected the products table to return an array.")
         alertE("Unable to load products. Please reload the page and try again.")
-        return
+        return false
       }
 
       var searchProducts = []
@@ -293,7 +358,7 @@
         emptyCell.textContent = "No matching products found."
         emptyRow.appendChild(emptyCell)
         resultsBody.appendChild(emptyRow)
-        return
+        return false
       }
 
       for (var resultIndex = 0; resultIndex < searchProducts.length; resultIndex++) {
@@ -309,7 +374,7 @@
         }
         var priceCell = document.createElement("td")
         priceCell.className = "text-end"
-        priceCell.textContent = String(resultProduct.product_price)
+        priceCell.textContent = formatMoney(resultProduct.product_price)
         row.appendChild(priceCell)
         var actionCell = document.createElement("td")
         actionCell.className = "text-center"
@@ -325,6 +390,7 @@
         row.appendChild(actionCell)
         resultsBody.appendChild(row)
       }
+      return true
     }
 
     function clearProductCodeSearch() {
@@ -345,6 +411,22 @@
       }
     }
 
+    // Cart state lives in data-* attributes (raw numbers); the visible text is
+    // formatted for people ("Rp 28.000"). Never parse amounts back from text.
+    function setMoney(element, value) {
+      element.dataset.value = String(value)
+      element.textContent = formatMoney(value)
+    }
+
+    function readMoney(id) {
+      var element = document.getElementById(id)
+      return element ? Number(element.dataset.value) || 0 : 0
+    }
+
+    function cartRows() {
+      return Array.from(document.querySelectorAll("#tableSales tr[data-code]"))
+    }
+
     function onAddToCart(id, productCode, productName, productPrice, qtyValue) {
       var rowId = "pid_" + id
       var price = Number(productPrice)
@@ -355,7 +437,7 @@
       }
 
       var row = document.getElementById(rowId)
-      var quantity = row ? Number(document.getElementById("pid_qty_" + id).textContent) + quantityChange : quantityChange
+      var quantity = row ? Number(row.dataset.qty) + quantityChange : quantityChange
       if (!Number.isSafeInteger(quantity) || !Number.isFinite(quantity * price)) {
         alertE("This product quantity or subtotal is too large")
         return false
@@ -374,24 +456,24 @@
         document.getElementById("tableSales").appendChild(row)
       }
       row.textContent = ""
+      row.dataset.code = productCode
+      row.dataset.name = productName
+      row.dataset.qty = String(quantity)
+      row.dataset.price = String(price)
 
       var nameCell = document.createElement("td")
       nameCell.className = "cart-product-cell"
-      nameCell.id = "pid_name_" + productCode
       nameCell.textContent = productName
       nameCell.title = productName
       var quantityCell = document.createElement("td")
-      quantityCell.id = "pid_qty_" + id
       quantityCell.className = "text-end"
-      quantityCell.textContent = String(quantity)
+      quantityCell.textContent = formatCount(quantity)
       var priceCell = document.createElement("td")
-      priceCell.id = "pid_price_" + productCode
       priceCell.className = "text-end"
-      priceCell.textContent = String(price)
+      priceCell.textContent = formatMoney(price)
       var subtotalCell = document.createElement("td")
-      subtotalCell.id = "pid_subtotal_" + id
       subtotalCell.className = "text-end"
-      subtotalCell.textContent = String(quantity * price)
+      subtotalCell.textContent = formatMoney(quantity * price)
       var actionsCell = document.createElement("td")
       actionsCell.className = "cart-operation-cell"
       var actionButtons = document.createElement("div")
@@ -425,99 +507,116 @@
       return true
     }
 
+    function cartTotal() {
+      var total = cartRows().reduce(function (sum, row) {
+        return sum + Number(row.dataset.qty) * Number(row.dataset.price)
+      }, 0)
+      return Math.round(total * 100) / 100
+    }
+
+    var CART_FOOTER_HTML = [
+      '<tr><th>Total</th><th colspan="3" id="totalPriceTH" class="text-end"></th>',
+      '<th id="table_sales_operation_tfoot_1"></th></tr>',
+      '<tr><th>Payment</th><th colspan="3" id="totalPayment" class="text-end"></th>',
+      '<th id="table_sales_operation_tfoot_2" class="text-center"></th></tr>',
+      '<tr><th id="totalChangeLabel">Change</th><th colspan="3" id="totalChange" class="text-end"></th>',
+      '<th id="table_sales_operation_tfoot_4"></th></tr>',
+      '<tr><th>Status</th><th colspan="3" class="text-end">',
+      '<label class="me-3"><input type="radio" name="transactionPaid" value="true" onchange="onPaidStatusChange()"> Paid</label>',
+      '<label><input type="radio" name="transactionPaid" value="false" checked onchange="onPaidStatusChange()"> Unpaid</label>',
+      '</th><th></th></tr>'
+    ].join("")
+
     function calculateTotal() {
-      var subTotal = Array.from(document.querySelectorAll("[id^='pid_subtotal_']"))
-      if (subTotal.length != 0) {
-        var paidSelection = document.querySelector('input[name="transactionPaid"]:checked')
-        var paymentBefore = editingTransactionId === null ? null :
-          document.getElementById("totalPayment") && document.getElementById("totalPayment").textContent
-        var total = 0
-        subTotal.forEach(function (value) {
-          var subTotalValue = Number(value.textContent) || 0
-          total += subTotalValue
-        })
-        total = Math.round(total * 100) / 100
-        document.getElementById("totalPrice").innerHTML = `<tr>
-									<th>Total</th>
-									<th colspan="3" id="totalPriceTH" style='text-align:end'>${total}</th>
-									<th id="table_sales_operation_tfoot_1"></th>
-								</tr>
-								<tr>
-									<th>Payment</th>
-									<th colspan="3" id="totalPayment" style='text-align:end'>${total}</th>
-									<th id="table_sales_operation_tfoot_2" style="text-align:center">
-										<button class="btn btn-sm btn-warning cart-payment-edit" aria-label="Edit payment amount" onclick="onTotalPaymentEdit()">
-											<i class="fa fa-edit"></i>
-										</button>
-									</th>
-								</tr>
-								<tr>
-									<th>Change</th>
-									<th colspan="3" id="totalChange" style='text-align:end'>0</th>
-									<th id="table_sales_operation_tfoot_4"></th>
-								</tr>
-								<tr>
-									<th>Paid</th>
-									<th colspan="3" style="text-align:end">
-										<label class="me-3"><input type="radio" name="transactionPaid" value="true" onchange="onPaidStatusChange()"> Paid</label>
-										<label><input type="radio" name="transactionPaid" value="false" checked onchange="onPaidStatusChange()"> Unpaid</label>
-									</th>
-									<th></th>
-								</tr>`
-        if (paidSelection) {
-          var paidRadio = document.querySelector('input[name="transactionPaid"][value="' + paidSelection.value + '"]')
-          if (paidRadio) {
-            paidRadio.checked = true
-          }
-        }
-        if (paymentBefore !== null && paymentBefore !== "" && Number.isFinite(Number(paymentBefore))) {
-          document.getElementById("totalPayment").textContent = paidSelection && paidSelection.value === "true"
-            ? String(total)
-            : paymentBefore
-        } else {
-          document.getElementById("totalPayment").textContent =
-            paidSelection && paidSelection.value === "true" ? String(total) : "0"
-        }
-        calculatePayment()
-      } else {
+      var rows = cartRows()
+      document.getElementById("cart_empty").hidden = rows.length > 0
+      if (rows.length === 0) {
         document.getElementById("totalPrice").innerHTML = ""
+        return
       }
+
+      var paidSelection = document.querySelector('input[name="transactionPaid"]:checked')
+      var isPaid = paidSelection && paidSelection.value === "true"
+      // Keep an amount the cashier already entered while more items are scanned.
+      var paymentBefore = document.getElementById("totalPayment") ? readMoney("totalPayment") : null
+      var total = cartTotal()
+      document.getElementById("totalPrice").innerHTML = CART_FOOTER_HTML
+      restorePaymentEditButton()
+      document.querySelector('input[name="transactionPaid"][value="' + (isPaid ? "true" : "false") + '"]').checked = true
+      setMoney(document.getElementById("totalPriceTH"), total)
+      var payment = paymentBefore === null ? 0 : paymentBefore
+      if (isPaid && payment < total) {
+        payment = total
+      }
+      setMoney(document.getElementById("totalPayment"), payment)
+      calculatePayment()
     }
 
     function onTotalPaymentEdit() {
-      var paymentBefore = document.getElementById("totalPayment").innerHTML
-      document.getElementById("totalPayment").innerHTML = `<input id="totalPaymentEdit" type="number" min="0" step="any" value="${paymentBefore}" onkeypress="handleEnterKeyPressOnPaymentSave(event)"></input>`
-      document.getElementById("table_sales_operation_tfoot_2").innerHTML = `
-			<button class="btn btn-sm btn-primary cart-payment-edit" aria-label="Save payment amount" onclick="onTotalPaymentSave()">
-				<i class="fas fa-save"></i>
-			</button>`
+      var cell = document.getElementById("totalPayment")
+      var input = document.createElement("input")
+      input.id = "totalPaymentEdit"
+      input.type = "number"
+      input.min = "0"
+      input.step = "any"
+      input.inputMode = "numeric"
+      input.className = "form-control form-control-sm text-end"
+      input.setAttribute("aria-label", "Amount received")
+      input.value = String(readMoney("totalPayment") || "")
+      input.addEventListener("keydown", handleEnterKeyPressOnPaymentSave)
+      cell.textContent = ""
+      cell.appendChild(input)
+      setPaymentButton("btn-primary", "Save amount received", "fas fa-save", onTotalPaymentSave)
+      input.focus()
+      input.select()
+    }
+
+    function setPaymentButton(styleClass, label, icon, onClick) {
+      var holder = document.getElementById("table_sales_operation_tfoot_2")
+      holder.textContent = ""
+      var button = document.createElement("button")
+      button.type = "button"
+      button.className = "btn btn-sm cart-payment-edit " + styleClass
+      button.setAttribute("aria-label", label)
+      button.title = label
+      button.innerHTML = '<i class="' + icon + '" aria-hidden="true"></i>'
+      button.addEventListener("click", onClick)
+      holder.appendChild(button)
     }
 
     function restorePaymentEditButton() {
-      document.getElementById("table_sales_operation_tfoot_2").innerHTML = `
-			<button class="btn btn-sm btn-warning cart-payment-edit" aria-label="Edit payment amount" onclick="onTotalPaymentEdit()">
-				<i class="fa fa-edit"></i>
-			</button>`
+      setPaymentButton("btn-warning", "Enter amount received", "fa fa-edit", onTotalPaymentEdit)
     }
 
     function onTotalPaymentSave() {
-      var paymentAfter = document.getElementById("totalPaymentEdit").value
-      var paymentValue = Number(paymentAfter)
+      var paymentValue = Number(document.getElementById("totalPaymentEdit").value)
       if (!Number.isFinite(paymentValue) || paymentValue < 0) {
         alertE("Enter a valid payment amount")
         return
       }
-      document.getElementById("totalPayment").textContent = String(paymentValue)
+      setMoney(document.getElementById("totalPayment"), paymentValue)
+      // Receiving the full amount (or more) means the sale is paid. Before,
+      // the cashier had to tick Paid separately, which reset the amount
+      // received to the exact total and lost the change figure.
+      document.querySelector('input[name="transactionPaid"][value="' +
+        (paymentValue >= readMoney("totalPriceTH") ? "true" : "false") + '"]').checked = true
       restorePaymentEditButton()
       calculatePayment()
     }
 
     function calculatePayment() {
-      var totalPrice = Number(document.getElementById("totalPriceTH").textContent) || 0
-      var totalPayment = Number(document.getElementById("totalPayment").textContent) || 0
-      document.getElementById("totalPayment").textContent = String(totalPayment)
-      document.getElementById("totalChange").textContent =
-        String(Math.round((totalPayment - totalPrice) * 100) / 100)
+      var totalPrice = readMoney("totalPriceTH")
+      var totalPayment = readMoney("totalPayment")
+      var change = Math.round((totalPayment - totalPrice) * 100) / 100
+      var changeCell = document.getElementById("totalChange")
+      setMoney(changeCell, change)
+      // Show what is still owed instead of a negative change amount.
+      if (change < 0) {
+        document.getElementById("totalChangeLabel").textContent = "Amount due"
+        changeCell.textContent = formatMoney(-change)
+      } else {
+        document.getElementById("totalChangeLabel").textContent = "Change"
+      }
     }
 
     function onPaidStatusChange() {
@@ -525,10 +624,13 @@
       if (!document.getElementById("totalPriceTH") || !selectedStatus) {
         return
       }
-      var isPaid = selectedStatus.value === "true"
-      document.getElementById("totalPayment").textContent = isPaid
-        ? document.getElementById("totalPriceTH").textContent
-        : "0"
+      var total = readMoney("totalPriceTH")
+      var payment = readMoney("totalPayment")
+      if (selectedStatus.value === "true") {
+        setMoney(document.getElementById("totalPayment"), payment >= total ? payment : total)
+      } else {
+        setMoney(document.getElementById("totalPayment"), 0)
+      }
       restorePaymentEditButton()
       calculatePayment()
     }
@@ -537,6 +639,7 @@
       document.getElementById("receipt_ref").innerHTML = ""
       document.getElementById("tableSales").innerHTML = ""
       document.getElementById("totalPrice").innerHTML = ""
+      document.getElementById("cart_empty").hidden = false
       editingTransactionId = null
       if (new URLSearchParams(window.location.search).has("edit")) {
         window.history.replaceState(null, "", window.location.pathname)
@@ -568,6 +671,10 @@
         saveSalesTransaction()
         return
       }
+      // Apply an amount that was typed but not confirmed with Enter.
+      if (document.getElementById("totalPaymentEdit")) {
+        onTotalPaymentSave()
+      }
 
       var total = document.getElementById("totalPriceTH").textContent
       var payment = document.getElementById("totalPayment").textContent
@@ -597,28 +704,25 @@
       }
 
       lsDB = newSessionDB()
-      var pBuyQty = Array.from(document.querySelectorAll("[id^='pid_qty_']"))
-      var pBuyPrice = Array.from(document.querySelectorAll("[id^='pid_price_']"))
-      var pBuyPriceTotal = Array.from(document.querySelectorAll("[id^='pid_subtotal_']"))
-      var pBuyName = Array.from(document.querySelectorAll("[id^='pid_name_']"))
-      var pTotal = document.getElementById("totalPriceTH").textContent
-      var pPayment = document.getElementById("totalPayment").textContent
-      var pChange = document.getElementById("totalChange").textContent
+      var pTotal = String(readMoney("totalPriceTH"))
+      var pPayment = String(readMoney("totalPayment"))
+      var pChange = String(readMoney("totalChange"))
       var paidRadio = document.querySelector('input[name="transactionPaid"]:checked')
       var customerName = document.getElementById("customer_name").value.trim()
       var paymentType = document.getElementById("payment_type").value
 
-      var trxData = []
-      pBuyName.forEach(function (value, i) {
-        let data = {
-          product_code: value.id.replace("pid_name_", ""),
-          product_name: value.textContent,
-          product_price: pBuyPrice[i].textContent,
-          product_qty: pBuyQty[i].textContent,
-          product_price_total: pBuyPriceTotal[i].textContent
+      // Stored values stay plain numeric strings, the same format as before,
+      // so older backups and CSV exports remain compatible.
+      var trxData = cartRows().map(function (row) {
+        var qty = Number(row.dataset.qty)
+        var price = Number(row.dataset.price)
+        return {
+          product_code: row.dataset.code,
+          product_name: row.dataset.name,
+          product_price: String(price),
+          product_qty: String(qty),
+          product_price_total: String(Math.round(qty * price * 100) / 100)
         }
-
-        trxData.push(data)
       })
 
       var existingTransaction = editingTransactionId === null ? null :
@@ -728,9 +832,13 @@
       document.getElementById("receipt_ref").textContent = transaction.reference || ""
       document.getElementById("customer_name").value = transaction.customer_name || ""
       setPaymentType(transaction.payment_type || "cash")
-      document.getElementById("totalPayment").textContent = transaction.paid
-        ? String(Number(transaction.total) || 0)
-        : "0"
+      // Reopen with the amount actually received, so the change shown on the
+      // edited receipt matches the original sale.
+      var storedPayment = Number(transaction.payment)
+      if (!Number.isFinite(storedPayment) || storedPayment < 0) {
+        storedPayment = transaction.paid ? Number(transaction.total) || 0 : 0
+      }
+      setMoney(document.getElementById("totalPayment"), storedPayment)
       calculatePayment()
       var paidRadio = document.querySelector(
         'input[name="transactionPaid"][value="' + (transaction.paid ? "true" : "false") + '"]'
