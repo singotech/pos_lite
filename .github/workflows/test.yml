@@ -7,10 +7,15 @@ on:
 jobs:
   unit:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # The README promises Node 18 or newer.
+        node-version: [18, 20, 22]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: ${{ matrix.node-version }}
       # No npm install: the tests use Node's built-in runner.
-      - run: node --test tests/
+      # List the files: Node 22 runs a bare directory argument as one file and fails.
+      - run: node --test tests/*.test.js

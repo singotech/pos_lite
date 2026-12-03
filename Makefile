@@ -6,7 +6,8 @@ PYTHON ?= $(shell command -v python3 >/dev/null 2>&1 && echo python3 || echo pyt
 run:
 	$(PYTHON) -m http.server $(PORT) --bind 127.0.0.1
 
+# List the files: Node 22 runs a bare directory argument as one file and fails.
 test:
-	node --test tests/
+	node --test tests/*.test.js
 
 .PHONY: run test
