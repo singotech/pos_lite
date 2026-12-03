@@ -222,25 +222,18 @@
     }
 
     function onAddProduct() {
-      var productCode = document.getElementById("new_product_code").value
-      var productName = document.getElementById("new_product_name").value
+      var productCode = document.getElementById("new_product_code").value.trim()
+      var productName = document.getElementById("new_product_name").value.trim()
       var productCategory = document.getElementById("new_product_category").value.trim() || "Uncategorized"
-      var productPrice = document.getElementById("new_product_price").value
+      var productPrice = document.getElementById("new_product_price").value.trim()
 
       if (productCode == "" || productName == "" || productPrice == "") {
-        alertE("Product code, Product Name or Price should not empty")
+        alertE("Fill in the product code, name and price.")
         return
       }
 
-      var regex = /^.{5,}$/
-      if (!(regex.test(productCode)) || !(regex.test(productName))) {
-        alertE("Product code or product name should more than 5 character")
-        return
-      }
-
-      var regex = /^\d+$/
-      if (!(regex.test(productPrice))) {
-        alertE("Price should be numeric format")
+      if (!/^\d+$/.test(productPrice)) {
+        alertE("Enter the price as a whole number without dots or Rp, for example 18000.")
         return
       }
 
@@ -250,7 +243,7 @@
       })
 
       if (registeredProduct.length > 0) {
-        alertE("Product code already used")
+        alertE("Another product already uses this code.")
         return
       }
 
@@ -320,17 +313,12 @@
       var changeProductPrice = document.getElementById("product_price_" + id).textContent.trim()
 
       if (!changeProductCode || !changeProductName || !changeProductPrice) {
-        alertE("Product code, product name or price should not empty")
-        return
-      }
-
-      if (changeProductCode.length < 5 || changeProductName.length < 5) {
-        alertE("Product code or product name should more than 5 character")
+        alertE("Fill in the product code, name and price.")
         return
       }
 
       if (!/^\d+$/.test(changeProductPrice)) {
-        alertE("Price should be numeric format")
+        alertE("Enter the price as a whole number without dots or Rp, for example 18000.")
         return
       }
 
@@ -338,7 +326,7 @@
       var duplicate = lsDB.queryAll("products", { query: { product_code: changeProductCode } })
         .some(function (product) { return Number(product.ID) !== Number(id) })
       if (duplicate) {
-        alertE("Product code already used")
+        alertE("Another product already uses this code.")
         return
       }
 
@@ -475,7 +463,7 @@
       })
       if (result.some(function (product) {
         if (!product.product_code || !product.product_name || !/^\d+$/.test(product.product_price) ||
-          product.product_code.length < 5 || product.product_name.length < 5 || seenCodes.has(product.product_code)) {
+          seenCodes.has(product.product_code)) {
           return true
         }
         seenCodes.add(product.product_code)
