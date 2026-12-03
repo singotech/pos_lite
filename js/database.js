@@ -143,6 +143,19 @@ function formatBytes(bytes) {
 	return (bytes / 1024 / 1024).toFixed(2) + " MB"
 }
 
+// Insert or update one setting in the current lsDB session. Call saveDB()
+// afterwards; batching several setConfig() calls into one save keeps the
+// settings form all-or-nothing.
+function setConfig(key, value) {
+	var updated = lsDB.update("config", { key: key }, function (row) {
+		row.value = value
+		return row
+	})
+	if (updated === 0) {
+		lsDB.insert("config", { key: key, value: value })
+	}
+}
+
 function queryConfig(keyToSearch) {
 	lsDB = newSessionDB()
 	search = lsDB.queryAll("config", {

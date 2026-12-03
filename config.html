@@ -51,15 +51,113 @@
       </div>
 
       <div class="col-lg-12">
+        <form class="card mb-3" id="store_form" onsubmit="onSaveStoreSettings(); return false;">
+          <div class="card-body p-3">
+            <div class="page-section-heading">
+              <div>
+                <h3>Store details</h3>
+                <p>Printed on every receipt.</p>
+              </div>
+              <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save store details
+              </button>
+            </div>
+            <div class="store-form-grid">
+              <div class="store-logo">
+                <span class="store-field-label">Logo</span>
+                <img id="store_logo_preview" alt="Current store logo" width="96" height="96">
+                <div class="store-logo-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('store_logo_file').click()">
+                    Upload logo
+                  </button>
+                  <button type="button" class="btn btn-sm" onclick="onResetLogo()">Use default</button>
+                </div>
+                <input type="file" id="store_logo_file" accept="image/png,image/jpeg,image/webp" hidden
+                  onchange="onLogoChosen()">
+                <p class="store-hint">PNG or JPG. Resized to 256 px and kept on this device.</p>
+              </div>
+              <div class="store-fields">
+                <label class="store-field">
+                  <span class="store-field-label">Store name</span>
+                  <input class="form-control" id="store_merchant_name" maxlength="80" required>
+                </label>
+                <label class="store-field">
+                  <span class="store-field-label">Store code <small>(used in receipt numbers)</small></span>
+                  <input class="form-control" id="store_merchant_code" maxlength="12" required
+                    pattern="[A-Za-z0-9_\-]+" title="Letters, numbers, - or _">
+                </label>
+                <label class="store-field store-field-wide">
+                  <span class="store-field-label">Address and phone</span>
+                  <textarea class="form-control" id="store_merchant_address" rows="2" maxlength="300"></textarea>
+                </label>
+                <label class="store-field">
+                  <span class="store-field-label">Cashier name</span>
+                  <input class="form-control" id="store_pic_name" maxlength="60" required>
+                </label>
+                <label class="store-field">
+                  <span class="store-field-label">Cashier code <small>(used in receipt numbers)</small></span>
+                  <input class="form-control" id="store_pic_code" maxlength="12" required
+                    pattern="[A-Za-z0-9_\-]+" title="Letters, numbers, - or _">
+                </label>
+                <label class="store-field store-field-wide">
+                  <span class="store-field-label">Payment methods <small>(comma separated)</small></span>
+                  <input class="form-control" id="store_payment_types" maxlength="200"
+                    placeholder="cash,qris,bank_transfer">
+                </label>
+                <label class="store-field store-field-wide">
+                  <span class="store-field-label">Receipt footer</span>
+                  <textarea class="form-control" id="store_receipt_footer" rows="3" maxlength="400"></textarea>
+                </label>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="col-lg-12">
+        <section class="card mb-3" id="data_panel" aria-labelledby="data-title">
+          <div class="card-body p-3">
+            <div class="page-section-heading">
+              <div>
+                <h3 id="data-title">Data on this device</h3>
+                <p>Everything POS Lite records stays in this browser. Nothing is uploaded, so keep your own
+                  backup: if this device breaks or the browser data is cleared, the backup file is the only copy.</p>
+              </div>
+            </div>
+            <div class="backup-actions">
+              <button type="button" class="btn btn-primary" onclick="onDownloadFullBackup()">
+                <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Download full backup
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="onRestoreFullBackup()">
+                <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i> Restore from backup
+              </button>
+              <input type="file" id="backup_file" accept=".json,application/json" hidden
+                onchange="onRestoreFileChosen()">
+              <span class="backup-status" id="backup_status" aria-live="polite"></span>
+            </div>
+            <div class="storage-meter" id="storage_meter">
+              <div class="storage-meter-label">
+                <span>Storage used</span>
+                <strong id="storage_used">0 B</strong>
+              </div>
+              <div class="storage-meter-track" role="progressbar" aria-labelledby="storage_used"
+                aria-valuemin="0" aria-valuemax="100" id="storage_bar">
+                <span id="storage_fill"></span>
+              </div>
+              <p class="storage-meter-note" id="storage_note"></p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-lg-12">
         <div class="card">
           <div class="card-body p-3">
             <div class="page-section-heading">
               <div>
-                <h3>Store settings</h3>
-                <p>These details appear on receipts. Set <code>payment_types</code> to a comma-separated list (for
-                  example: <code>cash,qris,bank_transfer</code>) to configure transaction payment methods. Download a
-                  backup before
-                  importing new settings.</p>
+                <h3>Advanced settings</h3>
+                <p>Every stored setting as a key and value, including currency_symbol and currency_locale if you
+                  add them. Download a backup before importing new settings.</p>
               </div>
             </div>
             <div class="row">
@@ -133,42 +231,6 @@
       </div>
 
       <div class="col-lg-12">
-        <section class="card mt-3" id="data_panel" aria-labelledby="data-title">
-          <div class="card-body p-3">
-            <div class="page-section-heading">
-              <div>
-                <h3 id="data-title">Data on this device</h3>
-                <p>Everything POS Lite records stays in this browser. Nothing is uploaded, so keep your own
-                  backup: if this device breaks or the browser data is cleared, the backup file is the only copy.</p>
-              </div>
-            </div>
-            <div class="backup-actions">
-              <button type="button" class="btn btn-primary" onclick="onDownloadFullBackup()">
-                <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Download full backup
-              </button>
-              <button type="button" class="btn btn-secondary" onclick="onRestoreFullBackup()">
-                <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i> Restore from backup
-              </button>
-              <input type="file" id="backup_file" accept=".json,application/json" hidden
-                onchange="onRestoreFileChosen()">
-              <span class="backup-status" id="backup_status" aria-live="polite"></span>
-            </div>
-            <div class="storage-meter" id="storage_meter">
-              <div class="storage-meter-label">
-                <span>Storage used</span>
-                <strong id="storage_used">0 B</strong>
-              </div>
-              <div class="storage-meter-track" role="progressbar" aria-labelledby="storage_used"
-                aria-valuemin="0" aria-valuemax="100" id="storage_bar">
-                <span id="storage_fill"></span>
-              </div>
-              <p class="storage-meter-note" id="storage_note"></p>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <div class="col-lg-12">
         <div class="card danger-panel mt-3 mb-3">
           <div class="card-body p-3">
             <div class="page-section-heading">
@@ -204,6 +266,93 @@
     allConfigs() // init page
     renderStorageMeter()
     renderBackupStatus()
+
+    var STORE_FIELDS = ["merchant_name", "merchant_code", "merchant_address", "pic_name", "pic_code",
+      "payment_types", "receipt_footer"]
+    var DEFAULT_LOGO = "./assets/logo.png"
+    var pendingLogo = null
+
+    function loadStoreForm() {
+      STORE_FIELDS.forEach(function (key) {
+        document.getElementById("store_" + key).value = queryConfig(key)
+      })
+      pendingLogo = null
+      showLogoPreview(queryConfig("merchant_logo") || DEFAULT_LOGO)
+    }
+
+    function showLogoPreview(src) {
+      var preview = document.getElementById("store_logo_preview")
+      preview.onerror = function () {
+        preview.onerror = null
+        preview.src = DEFAULT_LOGO
+      }
+      preview.src = src
+    }
+
+    function onSaveStoreSettings() {
+      var values = {}
+      STORE_FIELDS.forEach(function (key) {
+        var value = document.getElementById("store_" + key).value
+        values[key] = key === "merchant_address" || key === "receipt_footer" ? value : value.trim()
+      })
+      values.payment_types = values.payment_types.split(",").map(function (type) {
+        return type.trim()
+      }).filter(Boolean).join(",") || "cash"
+
+      lsDB = newSessionDB()
+      Object.keys(values).forEach(function (key) {
+        setConfig(key, values[key])
+      })
+      if (pendingLogo !== null) {
+        setConfig("merchant_logo", pendingLogo)
+      }
+      if (!saveDB()) {
+        return
+      }
+      allConfigs()
+      renderStorageMeter()
+      loadStoreForm()
+      alertE("Store details saved. New receipts will use them.")
+    }
+
+    // Logos are stored as small data URLs so receipts work offline. Links to
+    // images on the web are blocked by the page's security policy.
+    function onLogoChosen() {
+      var file = document.getElementById("store_logo_file").files[0]
+      if (!file) {
+        return
+      }
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+        alertE("Choose a PNG, JPG or WebP image.")
+        return
+      }
+      var reader = new FileReader()
+      reader.onload = function () {
+        var image = new Image()
+        image.onload = function () {
+          var size = 256
+          var scale = Math.min(1, size / Math.max(image.width, image.height))
+          var canvas = document.createElement("canvas")
+          canvas.width = Math.max(1, Math.round(image.width * scale))
+          canvas.height = Math.max(1, Math.round(image.height * scale))
+          canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height)
+          pendingLogo = canvas.toDataURL("image/png")
+          showLogoPreview(pendingLogo)
+        }
+        image.onerror = function () {
+          alertE("This image could not be read. Try another file.")
+        }
+        image.src = reader.result
+      }
+      reader.readAsDataURL(file)
+    }
+
+    function onResetLogo() {
+      pendingLogo = DEFAULT_LOGO
+      showLogoPreview(DEFAULT_LOGO)
+    }
+
+    loadStoreForm()
 
     function renderBackupStatus() {
       document.getElementById("backup_status").textContent = describeLastBackup()
@@ -300,6 +449,11 @@
           cell.textContent = field[1] === null || field[1] === undefined ? "" : String(field[1])
           if (field[0] === "config_value") {
             cell.className = "config-value-cell"
+            // An uploaded logo is a long data URL; show a summary instead.
+            if (/^data:image\//.test(cell.textContent)) {
+              cell.dataset.raw = cell.textContent
+              cell.textContent = "Uploaded image (" + formatBytes(cell.textContent.length) + "). Change it in Store details."
+            }
           }
           row.appendChild(cell)
         })
@@ -358,7 +512,10 @@
     function onEditConfig(id) {
       var row = document.getElementById("config_data_" + id)
       var values = ["config_ID_" + id, "config_key_" + id, "config_value_" + id]
-        .map(function (cellId) { return document.getElementById(cellId).textContent })
+        .map(function (cellId) {
+          var cell = document.getElementById(cellId)
+          return cell.dataset.raw !== undefined ? cell.dataset.raw : cell.textContent
+        })
       row.textContent = ""
       values.forEach(function (value, index) {
         var cell = document.createElement("td")

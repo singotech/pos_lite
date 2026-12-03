@@ -1170,3 +1170,71 @@ ol.report-list {
 ol.report-list li:not(.report-empty)::before {
   top: 8px;
 }
+
+.store-form-grid {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 20px;
+}
+
+.store-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.store-field {
+  display: block;
+  margin: 0;
+}
+
+.store-field-wide {
+  grid-column: 1 / -1;
+}
+
+.store-field-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.store-field-label small {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.store-logo img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 10px;
+  padding: 6px;
+  border: var(--line);
+  border-radius: 8px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.store-logo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.store-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .store-form-grid,
+  .store-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.app-shell .config-value-cell {
+  overflow-wrap: anywhere;
+}
