@@ -153,6 +153,7 @@
   <script src="js/app.js"></script>
   <script src="js/alerts.js"></script>
   <script src="js/csv.js"></script>
+  <script src="js/format.js"></script>
 
   <!-- Custom JS -->
   <script type="text/javascript">
@@ -193,6 +194,8 @@
           cell.textContent = field[1] === null || field[1] === undefined ? "" : String(field[1])
           if (index === 4) {
             cell.className = "text-end"
+            cell.dataset.value = cell.textContent
+            cell.textContent = formatMoney(field[1])
           }
           row.appendChild(cell)
         })
@@ -272,7 +275,11 @@
       var row = document.getElementById("product_data_" + id)
       var values = ["ID_" + id, "product_code_" + id, "product_name_" + id,
       "product_category_" + id, "product_price_" + id]
-        .map(function (cellId) { return document.getElementById(cellId).textContent })
+        .map(function (cellId) {
+          var cell = document.getElementById(cellId)
+          // Prices are shown as "Rp 18.000"; edit the raw number.
+          return cell.dataset.value !== undefined ? cell.dataset.value : cell.textContent
+        })
       row.textContent = ""
       values.forEach(function (value, index) {
         var cell = document.createElement("td")

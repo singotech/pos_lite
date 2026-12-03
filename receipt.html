@@ -384,6 +384,7 @@
   <script src="js/localstoragedb.min.js"></script>
   <script src="js/database.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/format.js"></script>
   <script>
     function setReceiptMeta(label, value) {
       var item = document.createElement("div");
@@ -405,7 +406,7 @@
       var labelNode = document.createElement("span");
       labelNode.textContent = label;
       var valueNode = document.createElement("strong");
-      valueNode.textContent = Number(value || 0).toLocaleString();
+      valueNode.textContent = formatMoney(value);
       row.appendChild(labelNode);
       row.appendChild(valueNode);
       document.getElementById("totalPrice").appendChild(row);
@@ -452,7 +453,8 @@
       var tableBody = document.getElementById("tableSales");
       (Array.isArray(transaction.data) ? transaction.data : []).forEach(function (product) {
         var row = document.createElement("tr");
-        [product.product_name, product.product_qty, product.product_price, product.product_price_total]
+        [product.product_name, formatCount(product.product_qty), formatMoney(product.product_price),
+          formatMoney(product.product_price_total)]
           .forEach(function (value, index) {
             var cell = document.createElement("td");
             cell.textContent = value === null || value === undefined ? "" : String(value);
@@ -466,7 +468,8 @@
 
       setReceiptTotal("Total", transaction.total, true);
       setReceiptTotal("Payment", transaction.payment, false);
-      setReceiptTotal("Change", transaction.change, false);
+      var change = Number(transaction.change) || 0;
+      setReceiptTotal(change < 0 ? "Amount due" : "Change", Math.abs(change), false);
     }
 
     function showMissingReceipt() {

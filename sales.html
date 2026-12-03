@@ -49,21 +49,46 @@
           <small>Track every transaction and keep your daily numbers in view.</small>
         </h2>
 
-        <section class="summary-grid" aria-label="Sales summary">
+        <div class="report-period">
+          <label for="report_period">Show numbers for</label>
+          <select id="report_period" class="form-select" onchange="renderReport()">
+            <option value="today" selected>Today</option>
+            <option value="7d">Last 7 days</option>
+            <option value="30d">Last 30 days</option>
+            <option value="all">All time</option>
+          </select>
+        </div>
+
+        <section class="summary-grid" aria-label="Sales summary" aria-live="polite">
           <article class="summary-card">
-            <div class="summary-label"><i class="fa-solid fa-receipt" aria-hidden="true"></i> All transactions</div>
-            <div class="summary-value" id="total_transactions">0</div>
-            <div class="summary-note">Saved on this device</div>
+            <div class="summary-label"><i class="fa-solid fa-receipt" aria-hidden="true"></i> Transactions</div>
+            <div class="summary-value" id="period_transactions">0</div>
+            <div class="summary-note" id="period_transactions_note">Saved on this device</div>
           </article>
           <article class="summary-card">
-            <div class="summary-label"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Today's sales</div>
-            <div class="summary-value" id="today_transactions">0</div>
-            <div class="summary-note">Transactions completed today</div>
+            <div class="summary-label"><i class="fa-solid fa-coins" aria-hidden="true"></i> Revenue</div>
+            <div class="summary-value" id="period_revenue">0</div>
+            <div class="summary-note">Sum of transaction totals</div>
           </article>
           <article class="summary-card">
-            <div class="summary-label"><i class="fa-solid fa-coins" aria-hidden="true"></i> Today's revenue</div>
-            <div class="summary-value" id="today_revenue">0</div>
-            <div class="summary-note">Based on transaction totals</div>
+            <div class="summary-label"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> Not yet paid</div>
+            <div class="summary-value" id="period_outstanding">0</div>
+            <div class="summary-note" id="period_outstanding_note">No unpaid transactions</div>
+          </article>
+        </section>
+
+        <section class="report-breakdown" aria-label="Sales breakdown">
+          <article class="card">
+            <div class="card-body p-3">
+              <h3 class="report-heading">Best sellers</h3>
+              <ol class="report-list" id="top_products"></ol>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-body p-3">
+              <h3 class="report-heading">By payment type</h3>
+              <ul class="report-list" id="payment_breakdown"></ul>
+            </div>
           </article>
         </section>
 
@@ -181,6 +206,8 @@
   <script src="js/alerts.js"></script>
   <script src="js/csv.js"></script>
   <script src="js/backup.js"></script>
+  <script src="js/format.js"></script>
+  <script src="js/report.js"></script>
   <script>
     var transactions = [];
     var transactionPage = 1;
@@ -192,26 +219,66 @@
         sort: [["ID", "DESC"]]
       });
 
-      updateSummary(transactions);
+      renderReport();
       onSearchTransaction();
     }
 
-    function updateSummary(records) {
-      var today = new Date().toLocaleDateString("sv-SE");
-      var todayRecords = records.filter(function (record) {
-        return String(record.datetime || "").substring(0, 10) === today;
-      });
-      var todayTotal = todayRecords.reduce(function (sum, record) {
-        return sum + (Number(record.total) || 0);
-      }, 0);
+    function renderReport() {
+      var period = document.getElementById("report_period").value;
+      var records = salesInPeriod(transactions, periodStartDate(period));
+      var summary = summarizeSales(records);
+      var periodLabel = document.getElementById("report_period").selectedOptions[0].textContent.toLowerCase();
 
-      document.getElementById("total_transactions").textContent = records.length;
-      document.getElementById("today_transactions").textContent = todayRecords.length;
-      document.getElementById("today_revenue").textContent = formatNumber(todayTotal);
+      document.getElementById("period_transactions").textContent = formatCount(summary.count);
+      document.getElementById("period_transactions_note").textContent = period === "all"
+        ? "Saved on this device"
+        : formatCount(transactions.length) + " saved on this device in total";
+      document.getElementById("period_revenue").textContent = formatMoney(summary.revenue);
+      document.getElementById("period_outstanding").textContent = formatMoney(summary.outstanding);
+      document.getElementById("period_outstanding_note").textContent = summary.unpaidCount === 0
+        ? "No unpaid transactions"
+        : summary.unpaidCount + (summary.unpaidCount === 1 ? " unpaid transaction" : " unpaid transactions");
+
+      renderReportList("top_products", summary.topProducts, function (product) {
+        return [product.name, formatCount(product.qty) + " sold", formatMoney(product.revenue)];
+      }, "No items sold " + (period === "all" ? "yet." : periodLabel + "."));
+      renderReportList("payment_breakdown", summary.byPaymentType, function (row) {
+        return [formatPaymentType(row.type), formatCount(row.count) + (row.count === 1 ? " sale" : " sales"),
+          formatMoney(row.revenue)];
+      }, "No transactions " + (period === "all" ? "yet." : periodLabel + "."));
     }
 
-    function formatNumber(value) {
-      return Number(value || 0).toLocaleString();
+    function renderReportList(id, rows, describe, emptyText) {
+      var list = document.getElementById(id);
+      list.textContent = "";
+      if (rows.length === 0) {
+        var empty = document.createElement("li");
+        empty.className = "report-empty";
+        empty.textContent = emptyText;
+        list.appendChild(empty);
+        return;
+      }
+      rows.forEach(function (row) {
+        var parts = describe(row);
+        var item = document.createElement("li");
+        var name = document.createElement("span");
+        name.className = "report-name";
+        name.textContent = parts[0];
+        var detail = document.createElement("span");
+        detail.className = "report-detail";
+        detail.textContent = parts[1];
+        var amount = document.createElement("strong");
+        amount.textContent = parts[2];
+        item.appendChild(name);
+        item.appendChild(detail);
+        item.appendChild(amount);
+        list.appendChild(item);
+      });
+    }
+
+    function formatChange(record) {
+      var change = Number(record.change) || 0;
+      return change < 0 ? "Due " + formatMoney(-change) : formatMoney(change);
     }
 
     function formatPaymentType(value) {
@@ -250,9 +317,9 @@
         appendCell(row, record.datetime || "—");
         appendCell(row, record.customer_name || "Walk-in");
         appendCell(row, formatPaymentType(record.payment_type));
-        appendCell(row, formatNumber(record.total), "text-end");
-        appendCell(row, formatNumber(record.payment), "text-end");
-        appendCell(row, formatNumber(record.change), "text-end");
+        appendCell(row, formatMoney(record.total), "text-end");
+        appendCell(row, formatMoney(record.payment), "text-end");
+        appendCell(row, formatChange(record), "text-end");
         appendCell(row, record.paid ? "Paid" : "Unpaid");
 
         var actionCell = document.createElement("td");
@@ -392,7 +459,7 @@
         sort: [["ID", "DESC"]]
       });
       if (records.length === 0) {
-        window.alert("There are no transactions to export yet.");
+        alertE("There are no transactions to export yet.");
         return;
       }
 
@@ -418,20 +485,7 @@
           items
         ];
       });
-      var csv = [header].concat(rows).map(function (row) {
-        return row.map(csvValue).join(",");
-      }).join("\r\n");
-      var file = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
-      var downloadLink = document.createElement("a");
-      var fileUrl = window.URL.createObjectURL(file);
-      downloadLink.href = fileUrl;
-      downloadLink.download = timestampedCSVFilename("sales");
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      downloadLink.remove();
-      window.setTimeout(function () {
-        window.URL.revokeObjectURL(fileUrl);
-      }, 1000);
+      downloadCSV(timestampedCSVFilename("sales"), [header].concat(rows));
     }
 
     function onUploadTransaction() {
@@ -610,13 +664,6 @@
       allTransactions();
     }
 
-    function csvValue(value) {
-      var text = value === null || value === undefined ? "" : String(value);
-      if (/^[=+\-@\t\r]/.test(text)) {
-        text = "'" + text;
-      }
-      return '"' + text.replace(/"/g, '""') + '"';
-    }
 
     function onDeleteTransaction(id) {
       var record = transactions.find(function (item) {
