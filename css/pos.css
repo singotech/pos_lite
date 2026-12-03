@@ -1007,3 +1007,14 @@ select {
   margin-left: auto;
   padding: 6px 10px;
 }
+
+/* Bootstrap 5 gives .form-select width:100%, which squeezes the search box
+   inside an input group. Size the filter dropdown to its content instead. */
+.app-shell .input-group > .form-select {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 45%;
+  min-height: 40px;
+  border: var(--line);
+  font-size: 13px;
+}
