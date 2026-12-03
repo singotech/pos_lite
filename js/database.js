@@ -8,7 +8,7 @@ if (lsDB.isNew()) {
 	lsDB.createTable("config", ["key", "value"])
 	lsDB.insert("config", { key: "merchant_name", value: "POS LITE" })
 	lsDB.insert("config", { key: "merchant_code", value: "PL" })
-	lsDB.insert("config", { key: "merchant_logo", value: "https://i.ibb.co.com/cK1Ss7vL/poslite-logo.png" })
+	lsDB.insert("config", { key: "merchant_logo", value: "./assets/logo.png" })
 	lsDB.insert("config", { key: "merchant_address", value: "Jl Karangploso No 1, Kabupaten Malang, Jawa Timur, Indonesia, 081234567890" })
 	lsDB.insert("config", { key: "pic_name", value: "POS LITE" })
 	lsDB.insert("config", { key: "pic_code", value: "PL" })
@@ -20,6 +20,7 @@ if (lsDB.isNew()) {
 	migrateProductCategoryColumn()
 	migrateSalesPaidColumn()
 	ensurePaymentTypeConfig()
+	migrateBundledLogo()
 }
 
 function migrateProductCategoryColumn() {
@@ -67,6 +68,25 @@ function newSessionDB() {
 	migrateSalesPaidColumn()
 	ensurePaymentTypeConfig()
 	return lsDB
+}
+
+// Older installs point merchant_logo at an image host. Swap the stock logo
+// for the bundled copy so receipts render without internet access.
+var LEGACY_DEFAULT_LOGO = "https://i.ibb.co.com/cK1Ss7vL/poslite-logo.png"
+
+function migrateBundledLogo() {
+	if (!lsDB.tableExists("config")) {
+		return
+	}
+	var changed = lsDB.update("config", function (row) {
+		return row.key === "merchant_logo" && row.value === LEGACY_DEFAULT_LOGO
+	}, function (row) {
+		row.value = "./assets/logo.png"
+		return row
+	})
+	if (changed > 0) {
+		lsDB.commit()
+	}
 }
 
 function ensurePaymentTypeConfig() {

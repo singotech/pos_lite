@@ -8,13 +8,10 @@
   <meta name="author" content="POS Lite">
   <title>Sales report - POS Lite</title>
 
-  <link rel="icon" type="image/png" href="https://i.ibb.co.com/cK1Ss7vL/poslite-logo.png">
+  <link rel="icon" type="image/png" href="./assets/icons/favicon-48.png">
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
-    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css"
-    integrity="sha512-KfkfwYDsLkIlwQp6LFnl8zNdLGxu9YAA1QvwINks4PhcElQSvqcyVLLD9aMhXd13uQjoXtEKNosOWaZqXgel0g=="
-    crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="./vendor/bootstrap-5.3.8/bootstrap.min.css">
+  <link rel="stylesheet" href="./vendor/fontawesome-6.1.1/css/all.min.css">
   <link rel="stylesheet" href="./css/pos.css">
 </head>
 
@@ -80,7 +77,7 @@
                 <div class="row g-2">
                   <div class="col">
                     <div class="d-grid">
-                      <button class="btn btn-info btn-block" type="button" onclick="onDownloadTransaction()">
+                      <button class="btn btn-info" type="button" onclick="onDownloadTransaction()">
                         <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
                         Download transactions
                       </button>
@@ -88,7 +85,7 @@
                   </div>
                   <div class="col">
                     <div class="d-grid">
-                      <button class="btn btn-info btn-block" type="button" onclick="onUploadTransaction()">
+                      <button class="btn btn-info" type="button" onclick="onUploadTransaction()">
                         <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
                         Upload transactions
                       </button>
@@ -97,13 +94,12 @@
                 </div>
               </div>
               <div class="col-lg-4 offset-lg-4 mb-2">
-                <label class="sr-only" for="filter_value">Search transaction</label>
+                <label class="visually-hidden" for="filter_value">Search transaction</label>
                 <form class="input-group" onsubmit="onSearchTransaction(); return false;">
-                  <input id="filter_value" class="form-control" type="text" placeholder="Search transactions"
-                    autocomplete="off" aria-label="Filter Value" aria-describedby="basic-addon2">
-                  <div class="input-group-append">
-                    <label class="sr-only" for="filter_type">Search by</label>
-                    <select id="filter_type" class="custom-select" aria-label="Search by">
+                  <input id="filter_value" class="form-control" type="search" placeholder="Search transactions"
+                    autocomplete="off">
+                    <label class="visually-hidden" for="filter_type">Search by</label>
+                    <select id="filter_type" class="form-select" aria-label="Search by">
                       <option value="all">All fields</option>
                       <option value="reference">Reference</option>
                       <option value="date">Date</option>
@@ -120,7 +116,6 @@
                       aria-label="Clear search">
                       <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                     </button>
-                  </div>
                 </form>
               </div>
             </div>
@@ -145,7 +140,7 @@
             </div>
             <nav class="pagination justify-content-end align-items-center mt-3" id="transaction_pagination"
               aria-label="Transaction pages">
-              <button class="btn btn-secondary btn-sm mr-2" type="button" id="previous_page"
+              <button class="btn btn-secondary btn-sm me-2" type="button" id="previous_page"
                 onclick="changeTransactionPage(-1)">Previous</button>
               <span class="small text-muted mx-2" id="pagination_status" aria-live="polite"></span>
               <button class="btn btn-secondary btn-sm" type="button" id="next_page"
@@ -258,7 +253,7 @@
 
         var editButton = document.createElement("button");
         editButton.type = "button";
-        editButton.className = "btn btn-sm btn-secondary mr-1";
+        editButton.className = "btn btn-sm btn-secondary me-1";
         editButton.setAttribute("aria-label", "Edit transaction " + (record.reference || record.ID));
         editButton.innerHTML = '<i class="fa-solid fa-pen" aria-hidden="true"></i>';
         editButton.addEventListener("click", function () {
@@ -268,7 +263,7 @@
 
         var receiptButton = document.createElement("button");
         receiptButton.type = "button";
-        receiptButton.className = "btn btn-sm btn-secondary mr-1";
+        receiptButton.className = "btn btn-sm btn-secondary me-1";
         receiptButton.setAttribute("aria-label", "View receipt for " + (record.reference || "transaction " + record.ID));
         receiptButton.innerHTML = '<i class="fa-solid fa-receipt" aria-hidden="true"></i>';
         receiptButton.addEventListener("click", function () {

@@ -8,13 +8,10 @@
   <meta name="author" content="POS Lite">
   <title>Product catalog - POS Lite</title>
 
-  <link rel="icon" type="image/png" href="https://i.ibb.co.com/cK1Ss7vL/poslite-logo.png">
+  <link rel="icon" type="image/png" href="./assets/icons/favicon-48.png">
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
-    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css"
-    integrity="sha512-KfkfwYDsLkIlwQp6LFnl8zNdLGxu9YAA1QvwINks4PhcElQSvqcyVLLD9aMhXd13uQjoXtEKNosOWaZqXgel0g=="
-    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="./vendor/bootstrap-5.3.8/bootstrap.min.css">
+  <link rel="stylesheet" href="./vendor/fontawesome-6.1.1/css/all.min.css">
   <link rel="stylesheet" href="./css/pos.css">
 </head>
 
@@ -63,68 +60,39 @@
                 <div class="row g-2">
                   <div class="col">
                     <div class="d-grid">
-                      <button type="button" class="btn btn-info btn-block" onclick="onDownloadProduct()">Download
+                      <button type="button" class="btn btn-info" onclick="onDownloadProduct()">Download
                         Product</button>
                     </div>
                   </div>
                   <div class="col">
                     <div class="d-grid">
-                      <button type="button" class="btn btn-info btn-block" onclick="onUploadProduct()">Upload
+                      <button type="button" class="btn btn-info" onclick="onUploadProduct()">Upload
                         Product</button>
                     </div>
                   </div>
                 </div>
-                <div class="input-group-sm mt-2 mb-2" style="display:none" id="product_upload_form">
-                  <input type="file" class="form-control" id="product_file">
-                  <div class="input-group-append">
-                    <button class="btn btn-secondary" type="button" data-toggle="modal"
-                      data-target="#exampleModal">Upload</button>
-                  </div>
-                </div>
-                <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog"
-                  aria-labelledby="exampleModalLabel" aria-hidden="true">
-                  <div class="modal-dialog" role="document">
-                    <div class="modal-content">
-                      <div class="modal-header">
-                        <h5 class="modal-title" id="exampleModalLabel">Replace product catalog?</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                          <span aria-hidden="true">&times;</span>
-                        </button>
-                      </div>
-                      <div class="modal-body">
-                        This will replace every product in this browser. Existing sales transactions will stay
-                        unchanged.
-                      </div>
-                      <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                        <button type="button" class="btn btn-primary" data-dismiss="modal"
-                          onclick="onUploadProductProcess()">Replace products</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <input type="file" id="product_file" accept=".csv,text/csv" hidden
+                  onchange="onUploadProductProcess()">
               </div>
 
               <div class="col-lg-4 offset-lg-4 mb-2">
-                <div class="input-group">
-                  <input id="filter_value" type="text" class="form-control" placeholder="Search product"
-                    aria-label="Filter Value" aria-describedby="basic-addon2">
-                  <div class="input-group-append">
-                    <select id="filter_type" class="custom-select" id="inputGroupSelect04">
-                      <option value="default" selected>Choose filter</option>
-                      <option value="product_code">Code</option>
-                      <option value="product_name">Name</option>
-                      <option value="product_category">Category</option>
-                    </select>
-                    <button class="btn btn-info btn-rounded" onclick="onSearchProduct()">
-                      <i class="fa-solid fa-magnifying-glass"></i>
-                    </button>
-                    <button class="btn btn-secondary btn-rounded" type="button" onclick="clearProductSearch()"
-                      aria-label="Clear search" title="Clear search">
-                      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                    </button>
-                  </div>
-                </div>
+                <form class="input-group" onsubmit="onSearchProduct(); return false;">
+                  <input id="filter_value" type="search" class="form-control" placeholder="Search product"
+                    aria-label="Search product" autocomplete="off">
+                  <select id="filter_type" class="form-select" aria-label="Search by">
+                    <option value="default" selected>All fields</option>
+                    <option value="product_code">Code</option>
+                    <option value="product_name">Name</option>
+                    <option value="product_category">Category</option>
+                  </select>
+                  <button class="btn btn-info btn-rounded" type="submit" aria-label="Search products">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                  </button>
+                  <button class="btn btn-secondary btn-rounded" type="button" onclick="clearProductSearch()"
+                    aria-label="Clear search" title="Clear search">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                  </button>
+                </form>
               </div>
             </div>
             <div class="table-responsive">
@@ -175,15 +143,6 @@
   </div>
 
   <!-- Import JS -->
-  <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
-    integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
-    crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js"
-    integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
-    crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js"
-    integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl"
-    crossorigin="anonymous"></script>
   <script src="js/localstoragedb.min.js"></script>
   <script src="js/database.js"></script>
   <script src="js/alerts.js"></script>
@@ -236,7 +195,7 @@
         actions.className = "text-center"
         var editButton = document.createElement("button")
         editButton.type = "button"
-        editButton.className = "btn btn-sm btn-secondary mr-1"
+        editButton.className = "btn btn-sm btn-secondary me-1"
         editButton.setAttribute("aria-label", "Edit " + product.product_name)
         editButton.innerHTML = '<i class="fa fa-edit" aria-hidden="true"></i>'
         editButton.addEventListener("click", function () { onEditProduct(product.ID) })
@@ -324,7 +283,7 @@
       actions.className = "text-center"
       var saveButton = document.createElement("button")
       saveButton.type = "button"
-      saveButton.className = "btn btn-sm btn-primary mr-1"
+      saveButton.className = "btn btn-sm btn-primary me-1"
       saveButton.setAttribute("aria-label", "Save product")
       saveButton.innerHTML = '<i class="fa fa-save" aria-hidden="true"></i>'
       saveButton.addEventListener("click", function () { onSaveProduct(id) })
@@ -393,12 +352,17 @@
       var filterValue = document.getElementById("filter_value").value.trim().toLowerCase()
       lsDB = newSessionDB()
       var products = lsDB.queryAll("products")
-      if (!filterValue || filterType === "default") {
+      if (!filterValue) {
         renderProducts(products)
         return
       }
+      var fields = filterType === "default"
+        ? ["product_code", "product_name", "product_category"]
+        : [filterType]
       renderProducts(products.filter(function (product) {
-        return String(product[filterType] || "").toLowerCase().includes(filterValue)
+        return fields.some(function (field) {
+          return String(product[field] || "").toLowerCase().includes(filterValue)
+        })
       }))
     }
 
@@ -424,12 +388,9 @@
     }
 
     function onUploadProduct() {
-      var formUploadProduct = document.getElementById("product_upload_form")
-      if (formUploadProduct.style.display === "none") {
-        formUploadProduct.style.display = "flex"
-      } else {
-        formUploadProduct.style.display = "none"
-      }
+      var fileInput = document.getElementById("product_file")
+      fileInput.value = ""
+      fileInput.click()
     }
 
     function onUploadProductProcess() {
@@ -455,13 +416,16 @@
           return
         }
 
-        lsDB = newSessionDB()
-        lsDB.truncate("products")
-        productJSON.forEach(function (product) {
-          lsDB.insert("products", product)
-        })
-        lsDB.commit()
-        allProducts()
+        confirmAction("Importing " + productJSON.length + " products will replace every product on this device. " +
+          "Existing sales transactions stay unchanged. Continue?", function () {
+            lsDB = newSessionDB()
+            lsDB.truncate("products")
+            productJSON.forEach(function (product) {
+              lsDB.insert("products", product)
+            })
+            lsDB.commit()
+            allProducts()
+          }, "Replace products")
       }
       reader.onerror = function () {
         alertE("Could not read the selected CSV file")
