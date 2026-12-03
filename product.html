@@ -117,20 +117,24 @@
                   <tr>
                     <td></td>
                     <td>
-                      <input id="new_product_code" type="text" class="form-control">
+                      <input id="new_product_code" type="text" class="form-control" placeholder="New code"
+                        aria-label="New product code" autocomplete="off">
                     </td>
                     <td>
-                      <input id="new_product_name" type="text" class="form-control">
+                      <input id="new_product_name" type="text" class="form-control" placeholder="Name"
+                        aria-label="New product name" autocomplete="off">
                     </td>
                     <td>
-                      <input id="new_product_category" type="text" class="form-control" placeholder="Uncategorized">
+                      <input id="new_product_category" type="text" class="form-control" placeholder="Uncategorized"
+                        aria-label="New product category" autocomplete="off">
                     </td>
                     <td>
-                      <input id="new_product_price" type="text" class="form-control" style="text-align:end">
+                      <input id="new_product_price" type="text" class="form-control" style="text-align:end"
+                        placeholder="Price" aria-label="New product price" inputmode="numeric" autocomplete="off">
                     </td>
                     <td style="text-align:center"><button type="button" class="btn btn-success btn-rounded btn-sm my-0"
-                        style="border-color:antiquewhite" onclick="onAddProduct()">
-                        <i class="fas fa-plus"></i>
+                        style="border-color:antiquewhite" onclick="onAddProduct()" aria-label="Add product" title="Add product">
+                        <i class="fas fa-plus" aria-hidden="true"></i>
                       </button></td>
                   </tr>
                 </tfoot>

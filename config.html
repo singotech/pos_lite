@@ -217,14 +217,16 @@
                   <tr>
                     <td></td>
                     <td>
-                      <input id="new_config_key" type="text" class="form-control">
+                      <input id="new_config_key" type="text" class="form-control" placeholder="new_key"
+                        aria-label="New setting key" autocomplete="off" autocapitalize="off" spellcheck="false">
                     </td>
                     <td>
-                      <textarea id="new_config_value" class="form-control" rows="2"></textarea>
+                      <textarea id="new_config_value" class="form-control" rows="2" placeholder="Value"
+                        aria-label="New setting value"></textarea>
                     </td>
                     <td style="text-align:center"><button type="button" class="btn btn-success btn-rounded btn-sm my-0"
-                        style="border-color:antiquewhite" onclick="onAddConfig()">
-                        <i class="fas fa-plus"></i>
+                        style="border-color:antiquewhite" onclick="onAddConfig()" aria-label="Add setting" title="Add setting">
+                        <i class="fas fa-plus" aria-hidden="true"></i>
                       </button></td>
                   </tr>
                 </tfoot>
