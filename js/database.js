@@ -100,6 +100,49 @@ function ensurePaymentTypeConfig() {
 	}
 }
 
+// localStorage holds roughly 5 MB per site. When it is full, commit() returns
+// false and nothing is written. Call saveDB() instead of lsDB.commit() so the
+// cashier is told immediately rather than finding the sale missing later.
+var STORAGE_LIMIT_BYTES = 5 * 1024 * 1024
+
+function saveDB() {
+	if (lsDB.commit()) {
+		return true
+	}
+	var message = "This change was NOT saved: the browser storage for POS Lite is full. " +
+		"Download a full backup from Config, then delete old transactions to free space."
+	if (typeof alertE === "function") {
+		alertE(message)
+	} else {
+		window.alert(message)
+	}
+	return false
+}
+
+// Approximate bytes used by the POS Lite database (localStorage stores UTF-16).
+function storageUsageBytes() {
+	try {
+		var raw = localStorage.getItem("db_" + dbName) || ""
+		return raw.length * 2
+	} catch (error) {
+		return 0
+	}
+}
+
+function storageUsageRatio() {
+	return storageUsageBytes() / STORAGE_LIMIT_BYTES
+}
+
+function formatBytes(bytes) {
+	if (bytes < 1024) {
+		return bytes + " B"
+	}
+	if (bytes < 1024 * 1024) {
+		return (bytes / 1024).toFixed(1) + " KB"
+	}
+	return (bytes / 1024 / 1024).toFixed(2) + " MB"
+}
+
 function queryConfig(keyToSearch) {
 	lsDB = newSessionDB()
 	search = lsDB.queryAll("config", {

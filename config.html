@@ -133,6 +133,30 @@
       </div>
 
       <div class="col-lg-12">
+        <section class="card mt-3" id="data_panel" aria-labelledby="data-title">
+          <div class="card-body p-3">
+            <div class="page-section-heading">
+              <div>
+                <h3 id="data-title">Data on this device</h3>
+                <p>Everything POS Lite records stays in this browser. Nothing is uploaded.</p>
+              </div>
+            </div>
+            <div class="storage-meter" id="storage_meter">
+              <div class="storage-meter-label">
+                <span>Storage used</span>
+                <strong id="storage_used">0 B</strong>
+              </div>
+              <div class="storage-meter-track" role="progressbar" aria-labelledby="storage_used"
+                aria-valuemin="0" aria-valuemax="100" id="storage_bar">
+                <span id="storage_fill"></span>
+              </div>
+              <p class="storage-meter-note" id="storage_note"></p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-lg-12">
         <div class="card danger-panel mt-3 mb-3">
           <div class="card-body p-3">
             <div class="page-section-heading">
@@ -165,6 +189,23 @@
   <script type="text/javascript">
 
     allConfigs() // init page
+    renderStorageMeter()
+
+    function renderStorageMeter() {
+      var used = storageUsageBytes()
+      var percent = Math.min(100, Math.round(storageUsageRatio() * 100))
+      document.getElementById("storage_used").textContent =
+        formatBytes(used) + " of about " + formatBytes(STORAGE_LIMIT_BYTES) + " (" + percent + "%)"
+      document.getElementById("storage_fill").style.width = percent + "%"
+      document.getElementById("storage_bar").setAttribute("aria-valuenow", String(percent))
+      document.getElementById("storage_meter").classList.toggle("is-warning", percent >= 80)
+      var salesCount = newSessionDB().rowCount("sales")
+      var note = salesCount + " transactions saved. "
+      note += percent >= 80
+        ? "Storage is almost full. Download a backup, then delete old transactions to keep saving new sales."
+        : "Browsers keep about 5 MB for each site. A three-item sale uses about 1.2 KB, so that is room for roughly 4,000 sales."
+      document.getElementById("storage_note").textContent = note
+    }
 
     function allConfigs() {
       lsDB = newSessionDB()
@@ -246,7 +287,7 @@
         key: configKey,
         value: configValue,
       })
-      lsDB.commit()
+      saveDB()
       allConfigs()
 
       document.getElementById("new_config_value").value = ""
@@ -323,7 +364,7 @@
         row.value = changeConfigValue
         return row
       })
-      lsDB.commit()
+      saveDB()
       allConfigs()
     }
 
@@ -331,7 +372,7 @@
       confirmAction("Delete this configuration setting?", function () {
         lsDB = newSessionDB()
         lsDB.deleteRows("config", { ID: id })
-        lsDB.commit()
+        saveDB()
         allConfigs()
       }, "Delete setting")
     }
@@ -409,7 +450,7 @@
             configJSON.forEach(function (config) {
               lsDB.insert("config", config)
             })
-            lsDB.commit()
+            saveDB()
             allConfigs()
           }, "Replace settings")
       }

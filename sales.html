@@ -629,7 +629,7 @@
       confirmAction("Delete transaction" + description + "? This cannot be undone.", function () {
         lsDB = newSessionDB();
         lsDB.deleteRows("sales", { ID: Number(id) });
-        lsDB.commit();
+        saveDB();
         allTransactions();
       }, "Delete transaction");
     }

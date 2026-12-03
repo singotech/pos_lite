@@ -659,8 +659,6 @@
         payment_type: paymentType || "cash"
       }
 
-      document.getElementById("receipt_ref").innerHTML = trxRef
-
       if (editingTransactionId !== null) {
         var updatedCount = lsDB.update("sales", { ID: editingTransactionId }, function () {
           return trx
@@ -672,7 +670,11 @@
       } else {
         lsDB.insert("sales", trx)
       }
-      lsDB.commit()
+      // Keep the cart on screen if storage is full so the sale is not lost.
+      if (!saveDB()) {
+        return false
+      }
+      document.getElementById("receipt_ref").textContent = trxRef
       return true
     }
 

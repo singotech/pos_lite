@@ -54,3 +54,38 @@ function showInstallButton() {
 	item.appendChild(button)
 	nav.appendChild(item)
 }
+
+// Ask the browser not to evict POS Lite data under disk pressure. Installed
+// apps are usually granted this automatically; elsewhere it is a best effort.
+if (navigator.storage && navigator.storage.persisted && navigator.storage.persist) {
+	navigator.storage.persisted().then(function (persisted) {
+		return persisted || navigator.storage.persist()
+	}).catch(function (error) {
+		console.error("Could not request persistent storage.", error)
+	})
+}
+
+// Warn on every page before localStorage runs out, not after a sale fails.
+document.addEventListener("DOMContentLoaded", function () {
+	if (typeof storageUsageRatio !== "function" || storageUsageRatio() < 0.8) {
+		return
+	}
+	var title = document.querySelector(".page-title")
+	if (!title) {
+		return
+	}
+	var banner = document.createElement("div")
+	banner.className = "app-banner app-banner-warning"
+	banner.setAttribute("role", "status")
+	banner.innerHTML = '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> '
+	var text = document.createElement("span")
+	text.textContent = "Storage is " + Math.round(storageUsageRatio() * 100) +
+		"% full. Download a backup and remove old transactions in Config before it runs out."
+	var link = document.createElement("a")
+	link.href = "./config.html#data_panel"
+	link.textContent = "Open Config"
+	banner.appendChild(text)
+	banner.appendChild(document.createTextNode(" "))
+	banner.appendChild(link)
+	title.insertAdjacentElement("afterend", banner)
+})
